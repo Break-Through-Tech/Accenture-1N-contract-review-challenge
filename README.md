@@ -13,7 +13,7 @@
 | Alec Borque    | @AlecDerinBorque |              |
 | Dunni DK.      | @dunni14.        |              |
 | Isabella W     | @isa9955         |              |
-
+| Arielle M.     | @ariellemak      |              |
 ---
 
 ## 🎯 **Project Highlights**
