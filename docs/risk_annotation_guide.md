@@ -9,8 +9,10 @@ are checked against in #37.
 The goal is to measure *your* judgment, independent of the rules and of each other. So until everyone has
 handed in:
 
-- **Don't** open `notebooks/risk_rules.py`, `results/risk_rules/`, `results/risk_validation/`, or the weight
-  column of `docs/risk_factors.md`. (The weights are what we're testing.)
+- **Don't** open `notebooks/risk_rules.py`, `results/risk_rules/`, `results/risk_validation/`,
+  `docs/risk_bucket_thresholds.md`, or the weight column of `docs/risk_factors.md`. (The weights are what we're testing.)
+- **Don't** run or browse the Streamlit demo (`notebooks/demo_app.py`, `docs/demo.md`). It shows the rules' scores
+  and reasons for the same validation contracts these clauses come from.
 - **Don't** discuss specific clauses with other annotators. Questions about the *guide* are fine. Post them in
   the team channel so everyone gets the same answer.
 - Ideally, annotators didn't write the rules or the risk-factor table.

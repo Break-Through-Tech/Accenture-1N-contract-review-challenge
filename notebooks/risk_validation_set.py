@@ -33,8 +33,8 @@ risk_rules.score_contracts scores. Gold spans are cleaned with cuad_cleaning exa
 chunking_util.build_clean_df, but read straight from the JSON so this script needs neither the
 data/processed/ parquet files nor the transformers package.
 
-Rule buckets need the Low/Medium/High cutoffs from #34. Until they exist, pass them by hand
-(--medium-from 3 --high-from 4) or leave them out and only scores are compared.
+Rule buckets come from risk_rules.risk_bucket with the #34 cutoffs (LOW_MAX_SCORE, MEDIUM_MAX_SCORE).
+--low-max-score / --medium-max-score override them, e.g. for the #37 sensitivity test.
 """
 
 from __future__ import annotations
@@ -274,21 +274,13 @@ def build_consensus(scores: pd.DataFrame, buckets: pd.DataFrame, ties: pd.DataFr
 
 # --------------------------------------------------------------------------- rules vs consensus
 
-def rule_bucket(score: float, medium_from: float | None, high_from: float | None) -> str | None:
-    if medium_from is None:
-        return None
-    return "High" if score >= high_from else "Medium" if score >= medium_from else "Low"
-
-
 def rules_on_sample(sample: pd.DataFrame, consensus: pd.DataFrame,
-                    medium_from: float | None = None, high_from: float | None = None) -> pd.DataFrame:
-    assert (medium_from is None) == (high_from is None), "give both --medium-from and --high-from, or neither"
-    assert medium_from is None or medium_from < high_from, "--medium-from must be below --high-from"
+                    low_max_score: int = R.LOW_MAX_SCORE, medium_max_score: int = R.MEDIUM_MAX_SCORE) -> pd.DataFrame:
     rows = []
     for c in sample.itertuples(index=False):
         score, reasons = R.score_clause(c.category, c.evidence_text)
         rows.append({"clause_id": c.clause_id, "rule_weight": R.RULES[c.category]["weight"],
-                     "rule_score": score, "rule_bucket": rule_bucket(score, medium_from, high_from),
+                     "rule_score": score, "rule_bucket": R.risk_bucket(score, low_max_score, medium_max_score),
                      "rule_reasons": " | ".join(reasons)})
     rules = pd.DataFrame(rows).set_index("clause_id")
     out = sample.set_index("clause_id")[["contract_id", "category"]].join(rules)
@@ -299,10 +291,12 @@ def rules_on_sample(sample: pd.DataFrame, consensus: pd.DataFrame,
 
 
 def disagreements(table: pd.DataFrame, gap: float = SCORE_GAP) -> pd.DataFrame:
-    """Clauses where the rule score is ``gap``+ points from consensus, or the buckets differ (when known)."""
+    """Clauses where the rule score is ``gap``+ points from consensus, or the buckets differ.
+
+    Clauses whose consensus bucket is an unresolved tie are compared on score only.
+    """
     far = table["score_gap"].abs() >= gap
-    has_buckets = table["rule_bucket"].notna() & table["consensus_bucket"].notna()
-    bucket_differs = has_buckets & (table["rule_bucket"] != table["consensus_bucket"])
+    bucket_differs = table["consensus_bucket"].notna() & (table["rule_bucket"] != table["consensus_bucket"])
     out = table[far | bucket_differs].copy()
     out["why_flagged"] = np.where(far[out.index] & bucket_differs[out.index], "score gap and bucket",
                                   np.where(far[out.index], "score gap", "bucket"))
@@ -357,10 +351,10 @@ def cmd_analyze(args) -> None:
     ties = pd.read_csv(tie_path, encoding=ENCODING, dtype=str) if tie_path.exists() else None
     pairs = pairwise_agreement(scores, buckets)
     consensus = build_consensus(scores, buckets, ties)
-    table = rules_on_sample(sample, consensus, args.medium_from, args.high_from)
+    table = rules_on_sample(sample, consensus, args.low_max_score, args.medium_max_score)
     summary = summarize(scores, buckets, pairs, consensus)
-    summary["rule_buckets"] = ("not compared: cutoffs from #34 not given" if args.medium_from is None
-                               else {"medium_from": args.medium_from, "high_from": args.high_from})
+    summary["rule_buckets"] = {"low_max_score": args.low_max_score, "medium_max_score": args.medium_max_score,
+                               "defaults_from": "risk_rules.LOW_MAX_SCORE / MEDIUM_MAX_SCORE (#34)"}
 
     out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -394,8 +388,10 @@ def main() -> None:
     a = sub.add_parser("analyze", help="agreement, consensus and rules-vs-consensus disagreements")
     a.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     a.add_argument("--min-annotators", type=int, default=MIN_ANNOTATORS)
-    a.add_argument("--medium-from", type=float, help="rule score at which Medium starts (from #34)")
-    a.add_argument("--high-from", type=float, help="rule score at which High starts (from #34)")
+    a.add_argument("--low-max-score", type=int, default=R.LOW_MAX_SCORE,
+                   help=f"highest rule score that is Low (default {R.LOW_MAX_SCORE}, from #34)")
+    a.add_argument("--medium-max-score", type=int, default=R.MEDIUM_MAX_SCORE,
+                   help=f"highest rule score that is Medium (default {R.MEDIUM_MAX_SCORE}, from #34)")
     a.add_argument("--score-gap", type=float, default=SCORE_GAP)
     a.set_defaults(func=cmd_analyze)
 

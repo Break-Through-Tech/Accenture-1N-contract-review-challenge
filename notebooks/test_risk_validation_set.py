@@ -53,9 +53,13 @@ class AgreementMath(unittest.TestCase):
         with self.assertRaises(AssertionError):   # R01 is not a tie, so it can't be overridden
             V.build_consensus(scores, buckets, pd.DataFrame({"clause_id": ["R01"], "bucket": ["Low"]}))
 
-    def test_rule_bucket(self):
-        self.assertIsNone(V.rule_bucket(4, None, None))
-        self.assertEqual([V.rule_bucket(s, 3, 4) for s in (1, 2, 3, 4, 5)], ["Low", "Low", "Medium", "High", "High"])
+    def test_disagreement_ignores_bucket_for_unresolved_ties(self):
+        table = pd.DataFrame({"rule_score": [4.0, 4.0], "consensus_score": [3.5, 3.5], "score_gap": [0.5, 0.5],
+                              "rule_bucket": ["High", "High"], "consensus_bucket": ["Medium", None],
+                              "evidence_text": ["x", "y"]}, index=["R01", "R02"])
+        out = V.disagreements(table)
+        self.assertEqual(out.index.tolist(), ["R01"])
+        self.assertEqual(out.loc["R01", "why_flagged"], "bucket")
 
 
 class RealSample(unittest.TestCase):
@@ -121,7 +125,8 @@ class EndToEnd(unittest.TestCase):
 
     def _args(self, **kw):
         return argparse.Namespace(annotation_dir=self.dir, output_dir=self.dir / "out", min_annotators=3,
-                                  medium_from=kw.get("medium_from"), high_from=kw.get("high_from"),
+                                  low_max_score=kw.get("low_max_score", R.LOW_MAX_SCORE),
+                                  medium_max_score=kw.get("medium_max_score", R.MEDIUM_MAX_SCORE),
                                   score_gap=V.SCORE_GAP)
 
     def test_refuses_to_redraw_after_annotation_starts(self):
@@ -143,7 +148,7 @@ class EndToEnd(unittest.TestCase):
         self._annotator("a", [4, 5, 2, 1], ["High", "High", "Low", "Low"])
         self._annotator("b", [3, 5, 2, 2], ["Medium", "High", "low", "Low"])   # lower-case bucket is accepted
         self._annotator("c", [4, 4, 1, 1], ["High", "High", "Low", "Low"])
-        V.cmd_analyze(self._args(medium_from=3, high_from=4))
+        V.cmd_analyze(self._args())
         out = self.dir / "out"
         for name in ("agreement_summary.json", "pairwise_agreement.csv", "consensus.csv",
                      "rules_on_sample.csv", "disagreements.csv", "category_summary.csv"):
@@ -154,16 +159,17 @@ class EndToEnd(unittest.TestCase):
         table = pd.read_csv(out / "rules_on_sample.csv").set_index("clause_id")
         self.assertEqual(table.loc["R01", "consensus_score"], 4)
         self.assertEqual(table.loc["R01", "rule_score"], R.score_clause("Audit Rights", self.sample.loc[0, "evidence_text"])[0])
-        self.assertTrue(table["rule_bucket"].notna().all())
+        self.assertEqual(table["rule_bucket"].tolist(), [R.risk_bucket(s) for s in table["rule_score"]])
 
-    def test_no_cutoffs_means_no_rule_buckets(self):
+    def test_cutoff_override_changes_rule_buckets(self):
+        """#37 varies the #34 cutoffs; the override must reach the rule buckets and the summary."""
         for name in "abc":
             self._annotator(name, [4, 5, 2, 1], ["High", "High", "Low", "Low"])
-        V.cmd_analyze(self._args())
+        V.cmd_analyze(self._args(low_max_score=1, medium_max_score=2))
         table = pd.read_csv(self.dir / "out" / "rules_on_sample.csv")
-        self.assertTrue(table["rule_bucket"].isna().all())
+        self.assertEqual(table["rule_bucket"].tolist(), [R.risk_bucket(s, 1, 2) for s in table["rule_score"]])
         summary = json.loads((self.dir / "out" / "agreement_summary.json").read_text(encoding="utf-8"))
-        self.assertIn("not compared", summary["rule_buckets"])
+        self.assertEqual((summary["rule_buckets"]["low_max_score"], summary["rule_buckets"]["medium_max_score"]), (1, 2))
 
 
 if __name__ == "__main__":
