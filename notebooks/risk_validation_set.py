@@ -165,6 +165,8 @@ def read_sample(annotation_dir: Path) -> pd.DataFrame:
     sample = pd.read_csv(annotation_dir / SAMPLE_FILE, encoding=ENCODING, keep_default_na=False)
     assert list(sample.columns) == SAMPLE_COLUMNS, f"unexpected columns in {SAMPLE_FILE}: {list(sample.columns)}"
     assert sample["clause_id"].is_unique
+    # a few clauses contain line breaks; git (core.autocrlf) or Excel can turn them into \r\n on Windows
+    sample["evidence_text"] = sample["evidence_text"].str.replace("\r\n", "\n", regex=False)
     return sample
 
 
