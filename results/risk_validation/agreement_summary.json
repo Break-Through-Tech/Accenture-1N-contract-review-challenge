@@ -1,0 +1,24 @@
+{
+  "n_annotators": 3,
+  "annotators": [
+    "balanced",
+    "cautious_counsel",
+    "commercial_ops"
+  ],
+  "n_clauses": 76,
+  "mean_pairwise_spearman_score": 0.8692229685411329,
+  "mean_pairwise_cohen_kappa_bucket": 0.37087533727670624,
+  "fleiss_kappa_bucket": 0.343727512592948,
+  "mean_pairwise_exact_bucket_match": 0.5789473684210525,
+  "clauses_all_annotators_same_bucket": 28,
+  "consensus_bucket_counts": {
+    "Low": 36,
+    "Medium": 24,
+    "High": 16
+  },
+  "unresolved_bucket_ties": [],
+  "rule_buckets": {
+    "medium_from": 3.0,
+    "high_from": 4.0
+  }
+}
