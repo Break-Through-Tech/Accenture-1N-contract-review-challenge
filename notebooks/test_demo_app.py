@@ -75,6 +75,17 @@ class RealData(unittest.TestCase):
         self.assertTrue(scored["score"].between(1, 5).all())
         self.assertTrue(set(scored["category"]) <= set(R.RULES))
 
+    def test_buckets_follow_risk_rules(self):
+        scored = self.clause_scores[self.clause_scores["weight"] > 0]
+        self.assertEqual(scored["bucket"].tolist(), [R.risk_bucket(s) for s in scored["score"]])
+        self.assertTrue(self.clause_scores.loc[self.clause_scores["category"] == R.CAP, "bucket"].isna().all())
+        found = self.queue[self.queue["max_score"] > 0]
+        self.assertEqual(found["highest_bucket"].tolist(), [R.risk_bucket(s) for s in found["max_score"]])
+        self.assertTrue((self.queue.loc[self.queue["max_score"] == 0, "highest_bucket"] == "None found").all())
+        high = self.clause_scores[self.clause_scores["bucket"] == "High"].groupby("contract_id").size()
+        expected = self.queue["contract_id"].map(high).fillna(0).astype(int)
+        self.assertEqual(self.queue["n_high_clauses"].tolist(), expected.tolist())
+
 
 @unittest.skipIf(AppTest is None, "streamlit not installed")
 class App(unittest.TestCase):
@@ -92,6 +103,15 @@ class App(unittest.TestCase):
         at = at.sidebar.toggle[0].set_value(True).run()
         self.assertFalse(at.exception, at.exception)
         self.assertTrue(any("CUAD expert labels" in m.value for m in at.markdown))
+
+    def test_queue_and_about_tabs(self):
+        for view, marker in ((":material/format_list_numbered: Review queue", "Which contracts to open first"),
+                             (":material/info: How it works", "Pipeline")):
+            at = AppTest.from_file(APP, default_timeout=120)
+            at.session_state["view"] = view
+            at.run()
+            self.assertFalse(at.exception, f"{view}: {at.exception}")
+            self.assertTrue(any(marker in m.value for m in at.markdown), view)
 
 
 if __name__ == "__main__":

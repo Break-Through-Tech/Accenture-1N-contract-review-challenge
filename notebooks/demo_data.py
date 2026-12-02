@@ -28,8 +28,8 @@ REPO_DIR = Path(__file__).resolve().parent.parent
 PREDICTIONS = REPO_DIR / "results" / "evidence_span_extraction" / "regex" / "predictions.csv"
 PREDICTION_COLUMNS = ["contract_id", "category", "prob", "evidence_text", "start", "end", "method", "chunk_ids"]
 FALLBACK_METHOD = "longest_sentence_fallback"
-HIGH_SCORE = 4            # clauses scoring 4-5 count toward the provisional review order
 CONTEXT_CHARS = 300       # contract text shown either side of a highlighted evidence span
+BUCKETS = ("High", "Medium", "Low")   # risk_rules.risk_bucket labels (cutoffs from #34), most serious first
 
 
 def load_predictions(path: Path = PREDICTIONS) -> pd.DataFrame:
@@ -67,21 +67,30 @@ def load_gold_categories(contract_ids) -> pd.DataFrame:
     return gold[["contract_id", "category"]].drop_duplicates().reset_index(drop=True)
 
 
+def add_buckets(clause_scores: pd.DataFrame) -> pd.DataFrame:
+    """Low/Medium/High per risk-scored clause (risk_rules.risk_bucket, #34); None for Cap On Liability (flag only)."""
+    out = clause_scores.copy()
+    out["bucket"] = [R.risk_bucket(s) if w > 0 else None for s, w in zip(out["score"], out["weight"])]
+    return out
+
+
 def review_queue(clause_scores: pd.DataFrame, contract_flags: pd.DataFrame) -> pd.DataFrame:
-    """Provisional review order: highest clause score, then number of 4-5 clauses, then number of risk clauses.
+    """Provisional review order: highest clause score, then number of High clauses, then number of risk clauses.
 
     A stand-in until the contract-level triage score from #39 is merged; it is an ordering, not a priority label.
+    ``clause_scores`` must already have the ``bucket`` column from ``add_buckets``.
     """
     scored = clause_scores[clause_scores["weight"] > 0]
-    n_high = scored[scored["score"] >= HIGH_SCORE].groupby("contract_id").size()
+    n_high = scored[scored["bucket"] == "High"].groupby("contract_id").size()
     queue = contract_flags.copy()
     queue["n_high_clauses"] = queue["contract_id"].map(n_high).fillna(0).astype(int)
     queue["n_not_found_flags"] = queue["not_found_flags"].map(lambda s: len([f for f in s.split(" | ") if f]))
+    queue["highest_bucket"] = [R.risk_bucket(s) if s > 0 else "None found" for s in queue["max_score"]]
     queue = queue.sort_values(["max_score", "n_high_clauses", "n_risk_clauses", "contract_id"],
                               ascending=[False, False, False, True]).reset_index(drop=True)
     queue.insert(0, "rank", range(1, len(queue) + 1))
-    return queue[["rank", "contract_id", "max_score", "n_high_clauses", "n_risk_clauses", "top_category",
-                  "n_not_found_flags", "not_found_flags"]]
+    return queue[["rank", "contract_id", "highest_bucket", "max_score", "n_high_clauses", "n_risk_clauses",
+                  "top_category", "n_not_found_flags", "not_found_flags"]]
 
 
 def category_status(contract_id: str, pred: pd.DataFrame, gold: pd.DataFrame) -> pd.DataFrame:
@@ -147,6 +156,7 @@ def load_demo_data():
     texts = load_contract_texts(ids)
     check_offsets(pred, texts)
     clause_scores, contract_flags = R.score_contracts(pred, ids)
+    clause_scores = add_buckets(clause_scores)
     queue = review_queue(clause_scores, contract_flags)
     gold = load_gold_categories(ids)
     return pred, texts, clause_scores, contract_flags, queue, gold
