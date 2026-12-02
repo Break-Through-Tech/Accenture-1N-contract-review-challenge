@@ -1,0 +1,16 @@
+split,score,clauses
+train,1,155
+train,2,273
+train,3,194
+train,4,292
+train,5,121
+tune,1,38
+tune,2,71
+tune,3,53
+tune,4,65
+tune,5,40
+val,1,48
+val,2,83
+val,3,65
+val,4,77
+val,5,45
