@@ -1,0 +1,4 @@
+annotator,spearman_with_ai_reference,exact_score_match_with_ai_reference,share_within_1_point,max_abs_difference,mean_difference,exact_bucket_match_with_ai_reference
+balanced,0.779,0.579,1.0,1,-0.21,0.618
+cautious_counsel,0.764,0.579,0.961,2,0.33,0.711
+commercial_ops,0.761,0.421,0.974,2,-0.5,0.513
