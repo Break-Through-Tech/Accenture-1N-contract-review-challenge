@@ -87,6 +87,29 @@ class RealData(unittest.TestCase):
         self.assertEqual(self.queue["n_high_clauses"].tolist(), expected.tolist())
 
 
+class CacheKey(unittest.TestCase):
+    def test_fingerprint_covers_every_local_module_the_data_uses(self):
+        """The app's cache key must change when any local module behind the cached data changes."""
+        import ast
+
+        here = Path(__file__).resolve().parent
+        app = ast.parse((here / "demo_app.py").read_text(encoding="utf-8"))
+        sources = next(ast.literal_eval(n.value) for n in app.body
+                       if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "DATA_SOURCES")
+        local, todo = set(), ["demo_data"]
+        while todo:   # follow imports between local modules, starting from demo_data
+            name = todo.pop()
+            if name in local or not (here / f"{name}.py").exists():
+                continue
+            local.add(name)
+            for node in ast.walk(ast.parse((here / f"{name}.py").read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Import):
+                    todo += [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    todo.append(node.module)
+        self.assertEqual({f"{m}.py" for m in local}, set(sources))
+
+
 @unittest.skipIf(AppTest is None, "streamlit not installed")
 class App(unittest.TestCase):
     def test_runs_for_every_contract_without_errors(self):
