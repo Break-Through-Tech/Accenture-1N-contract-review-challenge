@@ -38,6 +38,8 @@ SPLITS_DIR = REPO_DIR / "data" / "splits"
 OUTPUT_DIR = REPO_DIR / "results" / "risk_rules"
 
 MIN_SCORE, MAX_SCORE = 1, 5
+LOW_MAX_SCORE = 2
+MEDIUM_MAX_SCORE = 3
 SIGNAL_STEP = 1          # added or subtracted per signal found
 MAX_ADJUSTMENT = 2       # limit on the net adjustment from signals
 LOW_CONFIDENCE = 0.5     # below this, ask the reviewer to confirm the clause exists
@@ -518,6 +520,59 @@ def score_clause(category: str, evidence_text: str, prob: float | None = None) -
     return score, reasons + _confidence_reason(prob)
 
 
+def risk_bucket(score: float, low_max_score: int = LOW_MAX_SCORE,
+                medium_max_score: int = MEDIUM_MAX_SCORE) -> str:
+    """Map a 1-5 clause score to Low, Medium or High using configurable score boundaries."""
+    for name, value in (("score", score), ("low_max_score", low_max_score),
+                        ("medium_max_score", medium_max_score)):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not float(value).is_integer()):
+            raise ValueError(f"{name} must be an integer score, got {value!r}")
+    if not MIN_SCORE <= score <= MAX_SCORE:
+        raise ValueError(f"score must be in {MIN_SCORE}-{MAX_SCORE}, got {score!r}")
+    if not MIN_SCORE <= low_max_score < medium_max_score < MAX_SCORE:
+        raise ValueError("bucket boundaries must satisfy 1 <= low_max_score < medium_max_score < 5")
+    if score <= low_max_score:
+        return "Low"
+    if score <= medium_max_score:
+        return "Medium"
+    return "High"
+
+
+def nearest_tertile_cutoffs(scores) -> tuple[int, int]:
+    """Return score boundaries whose three tie-preserving buckets best approximate equal thirds.
+
+    Candidate boundaries fall only between observed score values. Minimize the sum of squared
+    bucket-count deviations from one third; ties prefer boundaries nearest the semantic 2/3 cutoffs.
+    """
+    values = list(scores)
+    if not values:
+        raise ValueError("scores must not be empty")
+    for value in values:
+        risk_bucket(value)
+    values = [int(value) for value in values]
+    observed = sorted(set(values))
+    if len(observed) < 3:
+        raise ValueError("at least three distinct scores are required to form three non-empty buckets")
+
+    target = len(values) / 3
+    candidates = []
+    for low_max_score in observed[:-2]:
+        for medium_max_score in observed[1:-1]:
+            if medium_max_score <= low_max_score:
+                continue
+            counts = (
+                sum(value <= low_max_score for value in values),
+                sum(low_max_score < value <= medium_max_score for value in values),
+                sum(value > medium_max_score for value in values),
+            )
+            imbalance = sum((count - target) ** 2 for count in counts)
+            semantic_distance = abs(low_max_score - 2) + abs(medium_max_score - 3)
+            candidates.append((imbalance, semantic_distance, low_max_score, medium_max_score))
+    _imbalance, _semantic_distance, low_max_score, medium_max_score = min(candidates)
+    return low_max_score, medium_max_score
+
+
 def missing_clause_flags(found_categories) -> list[str]:
     """"Not found — check" flags for one contract. Missing clauses add no risk, only flags.
 
@@ -563,10 +618,11 @@ def score_contracts(evidence: pd.DataFrame, contract_ids=None) -> tuple[pd.DataF
         score, reasons = score_clause(c.category, c.evidence_text, prob)
         rows.append({"contract_id": c.contract_id, "category": c.category,
                      "weight": RULES[c.category]["weight"] if c.category in RULES else 0,
-                     "score": score, "reasons": " | ".join(reasons), "n_spans": c.n_spans,
+                     "score": score, "risk_bucket": risk_bucket(score) if c.category in RULES else None,
+                     "reasons": " | ".join(reasons), "n_spans": c.n_spans,
                      "prob": prob, "evidence_text": c.evidence_text})
-    clause_scores = pd.DataFrame(rows, columns=["contract_id", "category", "weight", "score", "reasons",
-                                                "n_spans", "prob", "evidence_text"])
+    clause_scores = pd.DataFrame(rows, columns=["contract_id", "category", "weight", "score", "risk_bucket",
+                                                "reasons", "n_spans", "prob", "evidence_text"])
 
     found = evidence.groupby("contract_id")["category"].apply(set).to_dict()
     flag_rows = []

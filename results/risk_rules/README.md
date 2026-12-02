@@ -25,3 +25,21 @@ sentence (`notebooks/test_risk_rules.py`).
 **Known limits:** signals are keyword patterns, so they can't tell which party a clause favours, and
 "Not found" may mean the model missed a clause. Weights and signals are the team's starting proposal,
 to be checked against the hand-scored validation set (#36, #37).
+
+## Risk bucket cutoffs (issue #34)
+
+`python notebooks/risk_bucket_analysis.py` scores the gold spans from the internal train/tune/validation
+splits directly from the tracked CUAD JSON, compares score-meaning cutoffs with nearest-tertile cutoffs
+fit on train, and creates:
+
+| File | What it shows |
+|---|---|
+| `bucket_score_distribution.csv` | Gold clause counts at each score for train, tune, and validation |
+| `bucket_comparison.csv` | Bucket sizes and category coverage under both methods |
+| `bucket_examples.csv` | Three representative gold clauses per selected bucket |
+| `score_distribution.png` | Train score distribution and both methods' boundaries |
+
+The cutoffs are 1–2 Low, 3 Medium, and 4–5 High. The two methods selected the same boundaries. Tune and
+validation are descriptive stability checks only; CUAD has no legal-risk labels, so these results do not
+measure legal accuracy. See [`docs/risk_bucket_thresholds.md`](../../docs/risk_bucket_thresholds.md)
+for the rationale and examples.

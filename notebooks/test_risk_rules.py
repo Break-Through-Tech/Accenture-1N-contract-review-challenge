@@ -128,6 +128,25 @@ class ScoreClauseTests(unittest.TestCase):
         self.assertEqual(score, 5)
         self.assertIn("score limited to 5", reasons[-1])
 
+    def test_risk_buckets_use_configurable_boundaries(self):
+        self.assertEqual([R.risk_bucket(score) for score in range(1, 6)],
+                         ["Low", "Low", "Medium", "High", "High"])
+        self.assertEqual(R.risk_bucket(3, low_max_score=3, medium_max_score=4), "Low")
+        self.assertEqual(R.risk_bucket(4, low_max_score=3, medium_max_score=4), "Medium")
+        with self.assertRaisesRegex(ValueError, "score must be in 1-5"):
+            R.risk_bucket(0)
+        with self.assertRaisesRegex(ValueError, "boundaries must satisfy"):
+            R.risk_bucket(3, low_max_score=3, medium_max_score=3)
+
+    def test_nearest_tertiles_keep_tied_scores_together(self):
+        scores = [1] * 6 + [2] * 3 + [3] * 3 + [4] * 3 + [5] * 3
+        cutoffs = R.nearest_tertile_cutoffs(scores)
+        self.assertEqual(cutoffs, (1, 3))
+        buckets = [R.risk_bucket(score, *cutoffs) for score in scores]
+        self.assertEqual([buckets.count(bucket) for bucket in ("Low", "Medium", "High")], [6, 6, 6])
+        with self.assertRaisesRegex(ValueError, "at least three distinct scores"):
+            R.nearest_tertile_cutoffs([2, 2, 3, 3])
+
     def test_cap_on_liability_is_flag_only(self):
         score, reasons = R.score_clause("Cap On Liability", "Liability shall not exceed the fees paid in the prior 12 months.")
         self.assertEqual(score, 0)
@@ -207,7 +226,10 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(sorted(clauses["category"]), ["Cap On Liability", "Renewal Term"])
         cap = clauses[clauses["category"] == "Cap On Liability"].iloc[0]
         self.assertEqual(cap["n_spans"], 2)
+        self.assertTrue(pd.isna(cap["risk_bucket"]))
         self.assertIn("Cap amount or formula found", cap["reasons"])
+        renewal = clauses[clauses["category"] == "Renewal Term"].iloc[0]
+        self.assertEqual(renewal["risk_bucket"], "High")
         a, b = contracts.set_index("contract_id").loc[["a", "b"]].to_dict("records")
         self.assertEqual((a["n_risk_clauses"], a["max_score"], a["top_category"]), (1, 4.0, "Renewal Term"))
         self.assertEqual(a["not_found_flags"], R.FLAG_RENEWAL_NO_NOTICE)

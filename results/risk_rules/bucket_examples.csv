@@ -1,0 +1,10 @@
+method,bucket,contract_id,category,score,evidence_text
+semantic,Low,"ADUROBIOTECH,INC_06_02_2020-EX-10.7-CONSULTING AGREEMENT(1)",Anti-Assignment,2.0,This Agreement shall not be assignable by Consultant.
+semantic,Low,LECLANCHÉ S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT,Insurance,2.0,Oak Ridge shall arrange product liability and warranty insurance.
+semantic,Low,LUCIDINC_04_15_2011-EX-10.9-DISTRIBUTOR AGREEMENT,Termination For Convenience,1.0,Either party may terminate this agreement by providing Ninety days Written Notice.
+semantic,Medium,BravatekSolutionsInc_20170418_8-K_EX-10.1_10205739_EX-10.1_Reseller Agreement,Renewal Term,3.0,Contract is renewable for 1 year extension by amendment to this agreement.
+semantic,Medium,Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreement,Termination For Convenience,3.0,Any Party hereto may terminate this Agreement at any time upon prior written notice.
+semantic,Medium,"MEDALISTDIVERSIFIEDREIT,INC_05_18_2020-EX-10.1-CONSULTING AGREEMENT",Insurance,3.0,In this regard CONSULTANT shall be an additional insured under Company's applicable insurance coverages
+semantic,High,FerroglobePlc_20150624_F-4A_EX-10.20_9154746_EX-10.20_Outsourcing Agreement,Renewal Term,4.0,It is established by calendar year and renewed tacitly every year.
+semantic,High,DRKOOPCOMINC_04_21_1999-EX-10.28-SPONSORSHIP AGREEMENT,Exclusivity,4.0,"""The Vitamin Shoppe is the proud exclusive vitamin sponsor of drkoop.com."""
+semantic,High,KALLOINC_11_03_2011-EX-10.1-STRATEGIC ALLIANCE AGREEMENT,Non-Compete,5.0,Agent may not offer or promote competitive products without the consent of Kallo.
