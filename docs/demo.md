@@ -8,7 +8,10 @@ It uses saved model output only, so it runs on a laptop with **no GPU and no mod
 
 ## Run it
 
-From the repository root, in a Python 3.11+ environment:
+From the repository root, in a **Python 3.11 or 3.12** environment. `requirements.txt` pins NumPy below 2, and
+NumPy 1.26 has no ready-made packages for Python 3.13+, so `pip install` fails there while trying to compile it.
+Check with `python --version`. If you have a newer Python, make a 3.11 environment first, e.g.
+`uv venv .venv --python 3.11` and then `uv pip install --python .venv/Scripts/python.exe ...` instead of `pip install ...`.
 
 ```bash
 pip install -r requirements.txt          # or, for the demo alone: pip install "numpy<2" pandas scipy "pyarrow<23" streamlit
