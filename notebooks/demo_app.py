@@ -12,7 +12,9 @@ in notebooks/.streamlit/config.toml.
 
 from __future__ import annotations
 
+import hashlib
 import re
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -34,8 +36,21 @@ STATUS_ICON = {"Found, matches": ":material/check_circle:", "Found, not in": ":m
                "Missed": ":material/cancel:"}
 
 
+# Local modules the cached data is built from. st.cache_data only notices changes to the cached function's own
+# code, so without this a running app keeps serving tables built by older code after a git pull.
+DATA_SOURCES = ("demo_data.py", "risk_rules.py", "risk_validation_set.py", "cuad_cleaning.py")
+
+
+def code_fingerprint() -> str:
+    digest = hashlib.sha256()
+    for name in DATA_SOURCES:
+        digest.update((Path(__file__).resolve().parent / name).read_bytes())
+    return digest.hexdigest()
+
+
 @st.cache_data(show_spinner="Loading contracts, model output and risk rules…")
-def data():
+def data(code_version: str):
+    """``code_version`` is only part of the cache key: new data/rules code means a fresh load."""
     return D.load_demo_data()
 
 
@@ -63,7 +78,7 @@ def evidence_block(text: str, spans: pd.DataFrame) -> None:
         st.html(D.highlight_html(text, list(zip(spans["start"], spans["end"]))))
 
 
-pred, texts, clause_scores, contract_flags, queue, gold = data()
+pred, texts, clause_scores, contract_flags, queue, gold = data(code_fingerprint())
 ids = queue["contract_id"].tolist()
 rank = dict(zip(queue["contract_id"], queue["rank"]))
 st.session_state.setdefault("contract", ids[0])
