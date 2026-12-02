@@ -1,0 +1,71 @@
+split,category,signal,direction,reason,times_fired,share_of_clauses
+train,Uncapped Liability,(rule: clause found),base,base weight 5,57,1.0
+train,Uncapped Liability,carve_out_indemnification,+,Liability for indemnification is carved out of the cap,29,0.5087719298245614
+train,Uncapped Liability,carve_out_confidentiality,+,Liability for confidentiality breaches is carved out of the cap,21,0.3684210526315789
+train,Uncapped Liability,carve_out_ip,+,Liability for IP infringement is carved out of the cap,11,0.19298245614035087
+train,Uncapped Liability,carve_out_data,+,Liability for data breaches is carved out of the cap,1,0.017543859649122806
+train,Uncapped Liability,unlimited_wording,+,Says the limit does not apply or liability is unlimited,2,0.03508771929824561
+train,Uncapped Liability,only_narrow_carve_outs,-,"Carve-outs limited to fraud, gross negligence or wilful misconduct",1,0.017543859649122806
+train,Uncapped Liability,super_cap,-,"Uses a higher ""super cap"" instead of no cap",0,0.0
+train,Change Of Control,(rule: clause found),base,base weight 4,66,1.0
+train,Change Of Control,sole_discretion,+,Counterparty may act at its sole discretion,5,0.07575757575757576
+train,Change Of Control,indirect_trigger,+,Indirect ownership changes also trigger it,5,0.07575757575757576
+train,Change Of Control,clawback_or_acceleration,+,Clawback or accelerated payment on change of control,0,0.0
+train,Change Of Control,reasonable_consent,-,Consent not to be unreasonably withheld,1,0.015151515151515152
+train,Change Of Control,notice_only,-,Only requires notice of the change,2,0.030303030303030304
+train,Change Of Control,exercise_window,-,Right must be exercised within a fixed window,1,0.015151515151515152
+train,Anti-Assignment,(rule: clause found),base,base weight 2,192,1.0
+train,Anti-Assignment,operation_of_law_or_merger,+,Also covers transfers by operation of law or by merger,28,0.14583333333333334
+train,Anti-Assignment,consent_at_discretion,+,Consent is at the counterparty's discretion,9,0.046875
+train,Anti-Assignment,reasonable_consent,-,Consent not to be unreasonably withheld,49,0.2552083333333333
+train,Anti-Assignment,affiliate_or_successor_exception,-,Exception for affiliates or successors (including a buyer in a merger or sale),57,0.296875
+train,Non-Compete,(rule: clause found),base,base weight 4,66,1.0
+train,Non-Compete,broad_scope,+,Broad scope (any competing or similar business),24,0.36363636363636365
+train,Non-Compete,long_duration,+,Long duration (2 years or more),6,0.09090909090909091
+train,Non-Compete,wide_geography,+,Wide or worldwide geography,2,0.030303030303030304
+train,Non-Compete,survives_termination,+,Continues after the contract ends,8,0.12121212121212122
+train,Non-Compete,short_duration,-,Short duration (1 year or less),6,0.09090909090909091
+train,Exclusivity,(rule: clause found),base,base weight 4,96,1.0
+train,Exclusivity,requirements_or_sole_source,+,Covers all requirements or makes one party the sole source,4,0.041666666666666664
+train,Exclusivity,survives_termination,+,Continues after the contract ends,2,0.020833333333333332
+train,Exclusivity,mutual,-,Mutual commitment,1,0.010416666666666666
+train,Exclusivity,limited_territory,-,Limited to a defined territory,26,0.2708333333333333
+train,Termination For Convenience,(rule: clause found),base,base weight 3,88,1.0
+train,Termination For Convenience,short_notice,+,Short notice (30 days or less),17,0.19318181818181818
+train,Termination For Convenience,mutual,-,Both parties have the right,26,0.29545454545454547
+train,Termination For Convenience,long_notice,-,Long notice (90 days or more),33,0.375
+train,Termination For Convenience,termination_fee,-,A termination fee is payable,3,0.03409090909090909
+train,Renewal Term,(rule: clause found),base,base weight 3,100,1.0
+train,Renewal Term,automatic_renewal,+,Renews automatically for further terms,68,0.68
+train,Renewal Term,unilateral_renewal,+,Only one party holds the renewal right,4,0.04
+train,Renewal Term,mutual_agreement,-,Renewal requires both parties' agreement,6,0.06
+train,Notice Period To Terminate Renewal,(rule: clause found),base,base weight 2,61,1.0
+train,Notice Period To Terminate Renewal,long_notice,+,Long notice period (90 days or more) is easy to miss,29,0.47540983606557374
+train,Notice Period To Terminate Renewal,short_notice,-,Short notice period (30 days or less),16,0.26229508196721313
+train,Ip Ownership Assignment,(rule: clause found),base,base weight 4,59,1.0
+train,Ip Ownership Assignment,all_right_title_interest,+,"Transfers ""all right, title and interest""",15,0.2542372881355932
+train,Ip Ownership Assignment,work_made_for_hire,+,"Treated as ""work made for hire""",7,0.11864406779661017
+train,Ip Ownership Assignment,broad_definition,+,"Covers improvements, modifications or background IP",16,0.2711864406779661
+train,Most Favored Nation,(rule: clause found),base,base weight 3,19,1.0
+train,Most Favored Nation,open_ended_comparison,+,Compares against anyone else with no defined comparison group,1,0.05263157894736842
+train,Most Favored Nation,defined_comparison,-,Defines what the terms are compared against,5,0.2631578947368421
+train,Liquidated Damages,(rule: clause found),base,base weight 3,33,1.0
+train,Liquidated Damages,large_fixed_amount,+,Large fixed amount ($1 million or more),0,0.0
+train,Liquidated Damages,any_breach,+,"Payable for any breach, however minor",1,0.030303030303030304
+train,Liquidated Damages,punitive_wording,+,Wording reads as a penalty,5,0.15151515151515152
+train,Liquidated Damages,formula,-,Tied to a formula,15,0.45454545454545453
+train,Liquidated Damages,capped,-,Capped,3,0.09090909090909091
+train,Liquidated Damages,reasonable_estimate,-,"Says it is a reasonable estimate, not a penalty",4,0.12121212121212122
+train,Insurance,(rule: clause found),base,base weight 2,84,1.0
+train,Insurance,high_coverage,+,High required coverage ($5 million or more),19,0.2261904761904762
+train,Insurance,additional_insured,+,Requires naming the other party as additional insured,29,0.34523809523809523
+train,Audit Rights,(rule: clause found),base,base weight 2,114,1.0
+train,Audit Rights,any_time,+,Audit can happen at any time,11,0.09649122807017543
+train,Audit Rights,without_notice,+,No notice required before an audit,2,0.017543859649122806
+train,Audit Rights,frequency_limit,-,Limited frequency (e.g. once a year),27,0.23684210526315788
+train,Audit Rights,notice_required,-,Notice required before an audit,49,0.4298245614035088
+train,Cap On Liability,amount or formula found,flag,amount or formula found,63,0.4405594405594406
+train,Cap On Liability,"damages excluded, no amount",flag,"damages excluded, no amount",68,0.4755244755244755
+train,Cap On Liability,no amount or formula,flag,no amount or formula,12,0.08391608391608392
+train,Cap On Liability,many exclusions,flag,many exclusions,9,0.06293706293706294
+train,Cap On Liability,service credits,flag,service credits,0,0.0
