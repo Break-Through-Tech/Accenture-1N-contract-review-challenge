@@ -9,7 +9,8 @@ seaborn>=0.13
 scikit-learn>=1.4
 tqdm>=4.66
 ipykernel>=6.29
-pyarrow>=14.0        # needed for DataFrame.to_parquet in main_pipeline.ipynb's export step
+pyarrow>=14.0,<23    # needed for DataFrame.to_parquet in main_pipeline.ipynb's export step (and by streamlit); 23+ requires NumPy 2
+streamlit>=1.50      # demo app: streamlit run notebooks/demo_app.py (issue #46)
 tiktoken>=0.5        # old cl100k token counting: tokenizer_gap_check.py, main_pipeline.ipynb (chunking_util.py now uses the ModernBERT tokenizer)
 # Windows: building chunking_evaluation can fail with "The filename or extension is too long"
 # (it ships deeply nested data files). Either enable Windows long paths, or clone it to a short
