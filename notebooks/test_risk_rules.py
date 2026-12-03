@@ -179,6 +179,12 @@ class ScoreClauseTests(unittest.TestCase):
         self.assertFalse(detect(exception))
         self.assertTrue(signal("Anti-Assignment", "affiliate_or_successor_exception")(exception))
 
+    def test_operation_of_law_exception_is_not_a_restriction(self):
+        detect = signal("Anti-Assignment", "operation_of_law_or_merger")
+        self.assertTrue(detect("No party may assign, whether voluntarily or by operation of law, without consent."))
+        self.assertFalse(detect("No party may assign (except by operation of law) without consent."))
+        self.assertFalse(detect("No party may assign, other than by operation of law, without consent."))
+
     def test_worldwide_license_is_not_non_compete_geography(self):
         self.assertFalse(signal("Non-Compete", "wide_geography")("Licensor grants a worldwide license to the Software."))
 
