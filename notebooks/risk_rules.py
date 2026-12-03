@@ -206,7 +206,8 @@ MERGER_EXCEPTION = (r"\b(?:except|provided|however|notwithstanding)\b[^.;]{0,300
                     r"acquirer|sale of all|substantially all)|\b(?:consent|approval)\b[^.;]{0,40}\bnot (?:be )?required\b"
                     r"[^.;]{0,120}\b(?:merger|acquisition|substantially all)|\bsuccessor\w*\b[^.;]{0,120}\bby (?:way of )?"
                     r"(?:merger|acquisition)|\b(?:merger|acquisition)\b[^.;]{0,60}\b(?:does|shall|will) not require\b")
-_OPERATION_OF_LAW = _regex(r"\bby operation of law\b")
+# "except by operation of law" / "other than by operation of law" is an exception, not a restriction.
+_OPERATION_OF_LAW = _regex(r"(?<!except )(?<!other than )(?<!excluding )\bby operation of law\b")
 _MERGER_COVERED = _without(r"\b(?:by|through|including) (?:way of )?(?:a )?merger\b|"
                            r"\b(?:merger|change (?:of|in) control)\b.{0,80}\bdeemed (?:to be )?(?:an? )?(?:assignment|transfer)",
                            MERGER_EXCEPTION)

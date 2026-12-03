@@ -15,7 +15,7 @@ train,Change Of Control,reasonable_consent,-,Consent not to be unreasonably with
 train,Change Of Control,notice_only,-,Only requires notice of the change,2,0.030303030303030304
 train,Change Of Control,exercise_window,-,Right must be exercised within a fixed window,1,0.015151515151515152
 train,Anti-Assignment,(rule: clause found),base,base weight 2,192,1.0
-train,Anti-Assignment,operation_of_law_or_merger,+,Also covers transfers by operation of law or by merger,28,0.14583333333333334
+train,Anti-Assignment,operation_of_law_or_merger,+,Also covers transfers by operation of law or by merger,27,0.140625
 train,Anti-Assignment,consent_at_discretion,+,Consent is at the counterparty's discretion,9,0.046875
 train,Anti-Assignment,reasonable_consent,-,Consent not to be unreasonably withheld,49,0.2552083333333333
 train,Anti-Assignment,affiliate_or_successor_exception,-,Exception for affiliates or successors (including a buyer in a merger or sale),57,0.296875

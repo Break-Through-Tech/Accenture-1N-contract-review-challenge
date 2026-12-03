@@ -8,8 +8,8 @@ The analysis scores one joined clause per contract/category from gold CUAD answe
 
 | Gold score | Train clauses | Share |
 |---:|---:|---:|
-| 1 | 155 | 15.0% |
-| 2 | 273 | 26.4% |
+| 1 | 156 | 15.1% |
+| 2 | 272 | 26.3% |
 | 3 | 194 | 18.7% |
 | 4 | 292 | 28.2% |
 | 5 | 121 | 11.7% |
