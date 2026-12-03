@@ -50,6 +50,15 @@ class SavedModeTests(unittest.TestCase):
         self.assertIn("# Contract triage report", result["report"])
         self.assertEqual(len(result["contract"]), 1)
 
+    def test_matches_saved_evidence_detects_differences(self):
+        evidence = pd.DataFrame({"category": ["Audit Rights"], "start": [5], "end": [20], "method": ["category_regex"],
+                                 "evidence_text": ["audit at any time"], "prob": [0.9], "chunk_ids": [["c__chunk0"]]})
+        reference = evidence.assign(chunk_ids="c__chunk0")
+        self.assertTrue(P.matches_saved_evidence(evidence, reference))
+        self.assertFalse(P.matches_saved_evidence(evidence, reference.assign(prob=0.8)))
+        self.assertFalse(P.matches_saved_evidence(evidence, reference.assign(end=21)))
+        self.assertFalse(P.matches_saved_evidence(evidence, reference.iloc[:0]))
+
     def test_saved_mode_refuses_contracts_without_saved_probabilities(self):
         train_id = (REPO_DIR / "data" / "splits" / "train_contracts.txt").read_text().splitlines()[0]
         with self.assertRaisesRegex(AssertionError, "no saved probabilities"):

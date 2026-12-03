@@ -181,13 +181,14 @@ def _md(text: str) -> str:
 
 
 def render_report(contract_id: str, contract: pd.Series, clause_scores: pd.DataFrame,
-                  found_categories, source: str, guessed_evidence=frozenset()) -> str:
+                  found_categories, source: str, guessed_evidence=frozenset(), n_contracts: int | None = None) -> str:
     """Markdown report for one contract: score, priority, flagged clauses, liability cap, missing protections.
 
     ``contract`` is the contract's row from ``triage``. ``found_categories`` is every category found in the
     contract, including ones that aren't risk-scored. ``source`` says where the clauses came from.
     ``guessed_evidence`` holds the categories whose evidence is only a fallback sentence (no category
     keywords matched, #32), which the report marks so nobody mistakes it for the clause itself.
+    ``n_contracts``: size of the queue the contract was ranked in; the rank is shown only when it's given.
     """
     mine = clause_scores[clause_scores["contract_id"] == contract_id]
     scored = _scored(mine).sort_values(["score", "weight", "category"], ascending=[False, False, True])
@@ -195,7 +196,8 @@ def render_report(contract_id: str, contract: pd.Series, clause_scores: pd.DataF
     lines = [
         f"# Contract triage report: {_md(contract_id)}",
         "",
-        f"- **Review priority: {contract['priority']}** (rank {contract['rank']}). {contract['priority_reason']}",
+        f"- **Review priority: {contract['priority']}**"
+        + (f" (rank {contract['rank']} of {n_contracts})" if n_contracts else "") + f". {contract['priority_reason']}",
         f"- **Risk points: {contract['risk_points']:g}** from {_plural(contract['n_risk_clauses'], 'risk clause type')} "
         f"found ({contract['n_high']} High, {contract['n_medium']} Medium).",
         f"- Clauses from: {source}.",
@@ -298,7 +300,8 @@ def main() -> None:
     source = "ModernBERT ensemble_top2 predictions with regex evidence sentences (saved, issue #32)"
     for cid in pick_sample_contracts(v_table):
         row = v_table.set_index("contract_id").loc[cid].copy()
-        report = render_report(cid, row, v_clauses, found.get(cid, set()), source, guessed.get(cid, frozenset()))
+        report = render_report(cid, row, v_clauses, found.get(cid, set()), source, guessed.get(cid, frozenset()),
+                               n_contracts=len(v_table))
         name = re.sub(r"[^A-Za-z0-9]+", "_", cid)[:80].strip("_")
         path = out / "sample_reports" / f"{row['priority'].lower().replace(' ', '_')}__{name}.md"
         path.write_text(report, encoding="utf-8")

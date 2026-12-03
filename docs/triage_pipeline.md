@@ -26,7 +26,15 @@ python notebooks/triage_pipeline.py --contract-id "ABILITYINC_06_15_2020-EX-4.25
 
 # Any contract as a UTF-8 text file, with the real model
 python notebooks/triage_pipeline.py --text-file my_contract.txt --model-root /path/to/cuad_finetune/runs
+
+# All 82 validation contracts (saved mode, ~2 min): run log, review queue, gold-vs-model comparison (#38)
+python notebooks/triage_pipeline.py --all-val
 ```
+
+`--all-val` writes `results/triage_pipeline/validation/`. That includes `run_log.csv`, one row per
+contract with its size, chunk count, largest chunk in tokens, categories found and run time, plus
+whether its evidence matches #32's saved predictions and any error. A failing contract is logged and
+the others still run, and the command exits with an error at the end if any failed.
 
 Output goes to `results/triage_pipeline/<contract>/`:
 

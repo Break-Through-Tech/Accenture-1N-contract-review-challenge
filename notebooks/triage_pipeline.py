@@ -38,6 +38,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import contract_scoring as C
@@ -176,6 +177,98 @@ def save_outputs(result: dict, out_dir: Path) -> None:
     evidence.to_csv(out_dir / "evidence.csv", index=False)
 
 
+def matches_saved_evidence(evidence: pd.DataFrame, reference: pd.DataFrame) -> bool:
+    """True when ``evidence`` equals #32's saved predictions for the same contract (same rows, offsets, probs)."""
+    cols = ["category", "start", "end", "method", "evidence_text"]
+    ours = evidence.assign(chunk_ids=evidence["chunk_ids"].map(";".join)).sort_values(["category", "start"])
+    ref = reference.sort_values(["category", "start"])
+    if len(ours) != len(ref):
+        return False
+    return bool((ours[cols + ["chunk_ids"]].to_numpy() == ref[cols + ["chunk_ids"]].to_numpy()).all()
+                and np.allclose(ours["prob"].to_numpy(float), ref["prob"].to_numpy(float), atol=1e-9))
+
+
+def run_validation(out_dir: Path) -> pd.DataFrame:
+    """Every validation contract through every stage (saved mode). A failure is logged, not raised, so one bad
+    contract can't hide the rest. Writes run_log.csv, contract_queue.csv and clause_scores.csv to ``out_dir``,
+    plus the full outputs of the top-ranked contract under ``sample/`` as an end-to-end example."""
+    import time
+    from chunking_util import load_tokenizer
+    reference = pd.read_csv(RESULTS_DIR / "evidence_span_extraction" / "regex" / "predictions.csv")
+    tokenizer = load_tokenizer()
+    log, clauses, flags, results = [], [], [], {}
+    for contract_id in validation_ids():
+        start = time.time()
+        entry = {"contract_id": contract_id, "status": "ok", "error": ""}
+        try:
+            raw = load_cuad_contract(contract_id)
+            result = run_contract(raw, contract_id, "saved")
+            tokens = [len(t) for t in tokenizer(result["chunks"]["chunk_text"].tolist())["input_ids"]]
+            row = result["contract"].iloc[0]
+            entry.update({
+                "raw_chars": len(raw), "chunks": len(result["chunks"]), "max_chunk_tokens": max(tokens),
+                "categories_found": result["evidence"]["category"].nunique(),
+                "fallback_evidence_rows": int((result["evidence"]["method"] == "longest_sentence_fallback").sum()),
+                "risk_clauses": int(row["n_risk_clauses"]), "risk_points": row["risk_points"],
+                "priority": row["priority"],
+                "matches_32_predictions": matches_saved_evidence(
+                    result["evidence"], reference[reference["contract_id"] == contract_id]),
+            })
+            clauses.append(result["clause_scores"])
+            flags.append(result["contract"].drop(columns="rank"))
+            results[contract_id] = result
+        except Exception as exc:   # logged per contract; the summary below fails loudly if anything failed
+            entry.update({"status": "failed", "error": f"{type(exc).__name__}: {exc}"})
+        entry["seconds"] = round(time.time() - start, 1)
+        log.append(entry)
+        print(f"{len(log):>2}/82 {entry['status']:>6} {contract_id[:70]}")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log = pd.DataFrame(log)
+    log.to_csv(out_dir / "run_log.csv", index=False)
+    if clauses:
+        clause_table = pd.concat(clauses, ignore_index=True)
+        clause_table.drop(columns="evidence_text").to_csv(out_dir / "clause_scores.csv", index=False)
+        contract_table = pd.concat(flags, ignore_index=True)
+        order = {p: i for i, p in enumerate(C.PRIORITIES)}
+        contract_table = contract_table.assign(_o=contract_table["priority"].map(order)).sort_values(
+            ["_o", "risk_points", "n_high", "max_score", "contract_id"],
+            ascending=[True, False, False, False, True]).drop(columns="_o")
+        contract_table.insert(0, "rank", range(1, len(contract_table) + 1))
+        contract_table.to_csv(out_dir / "contract_queue.csv", index=False)
+        top = contract_table.iloc[0]
+        sample = results[top["contract_id"]]
+        guessed = C.guessed_categories(sample["evidence"]).get(top["contract_id"], frozenset())
+        sample["report"] = C.render_report(top["contract_id"], top, sample["clause_scores"],
+                                           set(sample["evidence"]["category"]),
+                                           "saved ModernBERT ensemble_top2 probabilities with regex evidence sentences",
+                                           guessed, n_contracts=len(contract_table))
+        save_outputs(sample, out_dir / "sample" / safe_name(top["contract_id"]))
+        if len(contract_table) == 82:
+            from scipy.stats import spearmanr
+            both = gold_vs_model_contracts(contract_table)
+            both.to_csv(out_dir / "gold_vs_model_contracts.csv", index=False)
+            rho = spearmanr(both["model_points"], both["gold_points"])[0]
+            print(f"gold vs model: risk points Spearman {rho:.3f}, same priority "
+                  f"{(both['model_priority'] == both['gold_priority']).sum()} of {len(both)}")
+    return log
+
+
+def gold_vs_model_contracts(contract_queue: pd.DataFrame) -> pd.DataFrame:
+    """The same triage run on the CUAD gold spans of the same contracts, next to the model-based result.
+
+    Shows how much classifier and evidence errors move each contract's priority (#38).
+    """
+    gold_clauses, gold_flags, _ = C.gold_clause_scores(["val_contracts.txt"])
+    gold = C.triage(gold_clauses, gold_flags).set_index("contract_id")
+    model = contract_queue.set_index("contract_id")
+    assert set(gold.index) == set(model.index), "gold and model runs cover different contracts"
+    out = pd.DataFrame({"model_rank": model["rank"], "model_points": model["risk_points"],
+                        "model_priority": model["priority"]}).join(
+        pd.DataFrame({"gold_rank": gold["rank"], "gold_points": gold["risk_points"], "gold_priority": gold["priority"]}))
+    return out.reset_index().sort_values("model_rank")
+
+
 def safe_name(contract_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", contract_id)[:80].strip("_")
 
@@ -183,6 +276,8 @@ def safe_name(contract_id: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--all-val", action="store_true",
+                        help="run every validation contract (saved mode) and log failures (issue #38)")
     source.add_argument("--contract-id", help="a validation contract id (saved probabilities, no weights needed)")
     source.add_argument("--text-file", type=Path, help="any plain-text contract (live model)")
     parser.add_argument("--live", action="store_true", help="with --contract-id: run the model instead of saved output")
@@ -191,6 +286,14 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=None, help="default: results/triage_pipeline/<contract>/")
     args = parser.parse_args()
 
+    if args.all_val:
+        out_dir = args.out_dir or OUTPUT_DIR / "validation"
+        log = run_validation(out_dir)
+        failed = log[log["status"] != "ok"]
+        print(f"\n{len(log) - len(failed)} of {len(log)} contracts ran cleanly -> {out_dir}")
+        if len(failed):
+            raise SystemExit(f"{len(failed)} contracts failed; see run_log.csv:\n" + failed["error"].to_string())
+        return
     if args.text_file:
         contract_id, raw = args.text_file.stem, args.text_file.read_text(encoding="utf-8")
         mode = "live"
