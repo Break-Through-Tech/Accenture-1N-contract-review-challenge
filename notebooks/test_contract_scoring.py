@@ -68,6 +68,14 @@ class TriageTests(unittest.TestCase):
         self.assertEqual(self.table.loc["calm", "risk_points"], 0)
         self.assertEqual(self.table.loc["calm", "n_risk_clauses"], 1)
 
+    def test_contracts_with_no_clauses_at_all(self):
+        clauses, flags = R.score_contracts(evidence([]), ["none"])
+        row = C.triage(clauses, flags).iloc[0]
+        self.assertEqual((row["risk_points"], row["n_high"], row["n_medium"], row["priority"]), (0, 0, 0, "Normal"))
+        text = C.render_report("none", row, clauses, set(), "test")
+        self.assertIn("No risk-scored clause types were found.", text)
+        self.assertIn(R.FLAG_NO_CAP, text)
+
     def test_inputs_must_match(self):
         with self.assertRaises(AssertionError):
             C.triage(self.clauses, self.flags[self.flags["contract_id"] != "big"])
