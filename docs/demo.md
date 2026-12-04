@@ -30,6 +30,8 @@ Streamlit imports pyarrow).
 |---|---|
 | Clauses found + evidence sentences + offsets | `results/evidence_span_extraction/regex/predictions.csv` (#32): ModernBERT `ensemble_top2` with tune-picked cutoffs |
 | Risk scores, reasons, flags | `notebooks/risk_rules.py` (#33) |
+| Confidence per clause; unconfirmed clauses | `notebooks/clause_confidence.py` (rates measured on tune, see `docs/contract_scoring.md`) |
+| Review priority and queue order | `notebooks/contract_scoring.py` (#39) |
 | Contract text, CUAD expert labels | `data/cuad/train_separate_questions.json`, cleaned with `cuad_cleaning` as in training |
 
 Only the 82 validation contracts (`data/splits/val_contracts.txt`) are shown. `test.json` is never read.
@@ -37,15 +39,15 @@ Only the 82 validation contracts (`data/splits/val_contracts.txt`) are shown. `t
 ## Walking through it in a presentation
 
 1. **Review queue tab:** "Out of 82 contracts, these are the ones to open first."
-2. Pick a contract near the top. **Contract report:** headline numbers, then the 4–5 clauses open
-   with their reasons and the evidence highlighted in context.
+2. Pick a contract near the top. **Contract report:** priority and risk points, then the 4–5 clauses open
+   with their confidence, reasons and the evidence highlighted in context. Clauses marked "unconfirmed" were
+   flagged without any wording typical of them, so they show no evidence. They say where they were flagged
+   (nearest heading and position) and show that passage without highlighting.
 3. Turn on **Compare with CUAD expert labels** to show honestly what the model found, missed or flagged by mistake.
 4. **How it works tab:** pipeline, baseline vs. ModernBERT numbers, limitations.
 
 ## Still to connect
 
-- **Contract priority:** the queue order (highest clause score, then number of 4–5 clauses) is a placeholder
-  until the triage score from #39 is merged.
 - **Low/Medium/High buckets:** they come from #34.
 - **Live scoring of a new contract:** needs `predict.py` (#31) and the model weights on Google Drive. The #40
   pipeline is the natural place to plug it in.

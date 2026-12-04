@@ -77,5 +77,18 @@ class EvidenceSpanExtractionTests(unittest.TestCase):
         self.assertEqual(metrics["gold_span_coverage_rate"], 1.0)
 
 
+    def test_plain_dates_and_company_names_are_cues(self):
+        chunk = "Preamble text here. This Agreement is entered into on March 1, 2020. Acme Holdings, Inc. is a party."
+        dates = extract_evidence(chunk, 0, "Agreement Date", chunk)
+        self.assertEqual([(d["evidence_text"], d["method"]) for d in dates],
+                         [("This Agreement is entered into on March 1, 2020.", "category_regex")])
+        parties = extract_evidence(chunk, 0, "Parties", chunk)
+        self.assertEqual([d["evidence_text"] for d in parties], ["Acme Holdings, Inc."])   # splitter stops at "Inc."
+        for text in ("the 15th day of March, 2020", "03/01/2020", "Sept 3, 2019"):
+            self.assertEqual(extract_evidence(text, 0, "Effective Date", text)[0]["method"], "category_regex", text)
+        plain = "The company shall deliver the goods."
+        self.assertEqual(extract_evidence(plain, 0, "Parties", plain)[0]["method"], "longest_sentence_fallback")
+
+
 if __name__ == "__main__":
     unittest.main()

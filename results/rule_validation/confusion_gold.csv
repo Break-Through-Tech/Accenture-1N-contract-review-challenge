@@ -1,0 +1,4 @@
+rule_bucket,Low,Medium,High
+Low,17,9,1
+Medium,3,6,7
+High,16,9,8

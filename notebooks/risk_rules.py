@@ -143,6 +143,8 @@ BROAD_CARVE_OUTS = {
     "IP infringement": r"\binfring|\bintellectual property|\bproprietary rights",
     "data breach": r"\bdata (?:breach|security|protection)|\bprivacy\b|\bpersonal (?:data|information)",
 }
+# "not a penalty", "shall not be deemed a penalty", "is not intended as a penalty", "not to be construed as a penalty"
+NOT_A_PENALTY = r"\bnot\b(?:\s+(?!and\b|or\b|but\b)\w+){0,3}?\s+(?:as\s+)?an?\s+penalty\b"   # never across and/or/but
 NARROW_CARVE_OUTS = r"\bfraud|\bgross(?:ly)? negligen|\bwil(?:l)?ful (?:misconduct|breach)|\bintentional misconduct"
 
 
@@ -206,7 +208,8 @@ MERGER_EXCEPTION = (r"\b(?:except|provided|however|notwithstanding)\b[^.;]{0,300
                     r"acquirer|sale of all|substantially all)|\b(?:consent|approval)\b[^.;]{0,40}\bnot (?:be )?required\b"
                     r"[^.;]{0,120}\b(?:merger|acquisition|substantially all)|\bsuccessor\w*\b[^.;]{0,120}\bby (?:way of )?"
                     r"(?:merger|acquisition)|\b(?:merger|acquisition)\b[^.;]{0,60}\b(?:does|shall|will) not require\b")
-_OPERATION_OF_LAW = _regex(r"\bby operation of law\b")
+# "except by operation of law" / "other than by operation of law" is an exception, not a restriction.
+_OPERATION_OF_LAW = _regex(r"(?<!except )(?<!other than )(?<!excluding )\bby operation of law\b")
 _MERGER_COVERED = _without(r"\b(?:by|through|including) (?:way of )?(?:a )?merger\b|"
                            r"\b(?:merger|change (?:of|in) control)\b.{0,80}\bdeemed (?:to be )?(?:an? )?(?:assignment|transfer)",
                            MERGER_EXCEPTION)
@@ -378,14 +381,14 @@ RULES = {
             ("large_fixed_amount", _money_at_least(1_000_000), "Large fixed amount ($1 million or more)"),
             ("any_breach", _regex(r"\b(?:for|upon|in the event of|on|in case of) (?:any|each|every) (?:breach|failure|default|violation)\b"),
              "Payable for any breach, however minor"),
-            ("punitive_wording", _without(r"\bpenalt(?:y|ies)\b|\bpunitive\b", r"\bnot (?:as )?a penalty\b"),
+            ("punitive_wording", _without(r"\bpenalt(?:y|ies)\b|\bpunitive\b", NOT_A_PENALTY),
              "Wording reads as a penalty"),
         ],
         "less_risky": [
             ("formula", _regex(r"\d+(?:\.\d+)? ?%|\bpercent\b|\btimes (?:the|its)\b|\bequal to\b.{0,60}\b(?:fees|price|amount|compensation|charges)"),
              "Tied to a formula"),
             ("capped", _regex(r"\bshall not exceed\b|\bup to a maximum\b|\bmaximum (?:of|amount)\b|\bcapped\b"), "Capped"),
-            ("reasonable_estimate", _regex(r"\bnot (?:as )?a penalty\b|\breasonable (?:pre-?)?estimate\b"),
+            ("reasonable_estimate", _regex(NOT_A_PENALTY + r"|\breasonable (?:pre-?)?estimate\b"),
              "Says it is a reasonable estimate, not a penalty"),
         ],
     },

@@ -1,0 +1,77 @@
+clause_id,contract_id,category,gold_rule_score,gold_rule_bucket,found,confirmed,model_rule_score,model_rule_score_fallback_text,consensus_score,consensus_bucket,model_rule_bucket
+R01,"ROCKYMOUNTAINCHOCOLATEFACTORY,INC_12_23_2019-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",Insurance,2.0,Low,False,,,,1.0,Low,
+R02,"GRIDIRONBIONUTRIENTS,INC_02_05_2020-EX-10.3-SUPPLY AGREEMENT",Termination For Convenience,2.0,Low,False,,,,2.0,Low,
+R03,FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement,Notice Period To Terminate Renewal,3.0,Medium,False,,,,4.0,High,
+R04,StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement,Uncapped Liability,5.0,High,True,False,5.0,5.0,3.0,Medium,High
+R05,BloomEnergyCorp_20180321_DRSA (on S-1)_EX-10_11240356_EX-10_Maintenance Agreement,Uncapped Liability,5.0,High,True,False,5.0,5.0,4.0,High,High
+R06,MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT,Change Of Control,3.0,Medium,True,False,4.0,4.0,4.0,High,High
+R07,RaeSystemsInc_20001114_10-Q_EX-10.57_2631790_EX-10.57_Co-Branding Agreement,Non-Compete,4.0,High,False,,,,2.0,Low,
+R08,LiquidmetalTechnologiesInc_20200205_8-K_EX-10.1_11968198_EX-10.1_Development Agreement,Ip Ownership Assignment,4.0,High,True,True,4.0,4.0,2.0,Low,High
+R09,StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement,Renewal Term,4.0,High,True,True,4.0,4.0,1.0,Low,High
+R10,PlayboyEnterprisesInc_20090220_10-QA_EX-10.2_4091580_EX-10.2_Content License Agreement_ Marketing Agreement_ Sales-Purchase Agreement1,Insurance,3.0,Medium,True,True,3.0,3.0,3.0,Medium,Medium
+R11,STAMPSCOMINC_06_24_1999-EX-10.18-SPONSORSHIP AGREEMENT,Non-Compete,4.0,High,False,,,,3.0,Medium,
+R12,INTRICONCORP_03_10_2009-EX-10.22-Strategic Alliance Agreement,Anti-Assignment,2.0,Low,True,True,2.0,2.0,2.0,Low,Low
+R13,RUBIOSRESTAURANTSINC_03_31_2008-EX-10.75-SPONSORSHIP AGREEMENT,Exclusivity,4.0,High,True,True,4.0,4.0,1.0,Low,High
+R14,MPLXLP_06_17_2015-EX-10.1-TRANSPORTATION SERVICES AGREEMENT,Liquidated Damages,1.0,Low,True,True,2.0,2.0,4.0,High,Low
+R15,BLACKSTONEGSOLONG-SHORTCREDITINCOMEFUND_05_11_2020-EX-99.(K)(1)-SERVICE AGREEMENT,Renewal Term,4.0,High,True,True,4.0,4.0,3.0,Medium,High
+R16,"CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",Insurance,2.0,Low,True,True,2.0,2.0,1.0,Low,Low
+R17,TICKETSCOMINC_06_22_1999-EX-10.22-SPONSORSHIP AGREEMENT,Termination For Convenience,4.0,High,False,,,,2.0,Low,
+R18,"SPIENERGYCO,LTD_03_09_2011-EX-99.5-OPERATIONS AND MAINTENANCE AGREEMENT",Renewal Term,3.0,Medium,True,True,3.0,3.0,2.0,Low,Medium
+R19,NeoformaInc_19991202_S-1A_EX-10.26_5224521_EX-10.26_Co-Branding Agreement,Ip Ownership Assignment,4.0,High,False,,,,2.0,Low,
+R20,LiquidmetalTechnologiesInc_20200205_8-K_EX-10.1_11968198_EX-10.1_Development Agreement,Most Favored Nation,2.0,Low,True,False,3.0,3.0,3.0,Medium,Medium
+R21,NeoformaInc_19991202_S-1A_EX-10.26_5224521_EX-10.26_Co-Branding Agreement,Non-Compete,4.0,High,True,False,4.0,4.0,3.0,Medium,High
+R22,VirtuosoSurgicalInc_20191227_1-A_EX1A-6 MAT CTRCT_11933379_EX1A-6 MAT CTRCT_License Agreement,Anti-Assignment,1.0,Low,True,True,1.0,1.0,3.0,Medium,Low
+R23,STAMPSCOMINC_06_24_1999-EX-10.18-SPONSORSHIP AGREEMENT,Audit Rights,1.0,Low,True,True,1.0,1.0,1.0,Low,Low
+R24,STARTECGLOBALCOMMUNICATIONSCORP_11_16_1998-EX-10.30-CONSTRUCTION AND MAINTENANCE AGREEMENT,Audit Rights,1.0,Low,True,True,2.0,2.0,2.0,Low,Low
+R25,DataCallTechnologies_20060918_SB-2A_EX-10.9_944510_EX-10.9_Content License Agreement,Notice Period To Terminate Renewal,2.0,Low,True,False,2.0,2.0,2.0,Low,Low
+R26,"NETGEAR,INC_04_21_2003-EX-10.16-AMENDMENT TO THE DISTRIBUTOR AGREEMENT BETWEEN INGRAM MICRO AND NETGEAR",Exclusivity,4.0,High,False,,,,3.0,Medium,
+R27,REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT,Exclusivity,3.0,Medium,True,True,3.0,3.0,3.0,Medium,Medium
+R28,AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement,Renewal Term,4.0,High,True,True,4.0,4.0,2.0,Low,High
+R29,IbioInc_20200313_8-K_EX-10.1_12052678_EX-10.1_Development Agreement,Anti-Assignment,2.0,Low,True,True,2.0,2.0,2.0,Low,Low
+R30,AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement1,Exclusivity,4.0,High,False,,,,3.0,Medium,
+R31,ReynoldsConsumerProductsInc_20200121_S-1A_EX-10.22_11948918_EX-10.22_Service Agreement,Audit Rights,1.0,Low,True,True,1.0,1.0,2.0,Low,Low
+R32,PlayboyEnterprisesInc_20090220_10-QA_EX-10.2_4091580_EX-10.2_Content License Agreement_ Marketing Agreement_ Sales-Purchase Agreement1,Non-Compete,4.0,High,False,,,,2.0,Low,
+R33,GOCALLINC_03_30_2000-EX-10.7-Promotion Agreement,Exclusivity,4.0,High,False,,,,2.0,Low,
+R34,"Magenta Therapeutics, Inc. - Master Development and Manufacturing Agreement",Ip Ownership Assignment,5.0,High,True,True,5.0,5.0,3.0,Medium,High
+R35,ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT,Insurance,2.0,Low,True,True,2.0,2.0,1.0,Low,Low
+R36,BLACKSTONEGSOLONG-SHORTCREDITINCOMEFUND_05_11_2020-EX-99.(K)(1)-SERVICE AGREEMENT,Liquidated Damages,2.0,Low,False,,,,3.0,Medium,
+R37,MPLXLP_06_17_2015-EX-10.1-TRANSPORTATION SERVICES AGREEMENT,Uncapped Liability,5.0,High,False,,,,2.0,Low,
+R38,SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT,Termination For Convenience,2.0,Low,True,False,3.0,3.0,2.0,Low,Medium
+R39,DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10_Affiliate Agreement,Change Of Control,3.0,Medium,False,,,,4.0,High,
+R40,"CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT",Change Of Control,3.0,Medium,True,True,3.0,3.0,4.0,High,Medium
+R41,"Magenta Therapeutics, Inc. - Master Development and Manufacturing Agreement",Notice Period To Terminate Renewal,2.0,Low,True,False,2.0,2.0,2.0,Low,Low
+R42,ZEBRATECHNOLOGIESCORP_04_16_2014-EX-10.1-INTELLECTUAL PROPERTY AGREEMENT,Change Of Control,4.0,High,True,True,4.0,4.0,4.0,High,High
+R43,BICYCLETHERAPEUTICSPLC_03_10_2020-EX-10.11-SERVICE AGREEMENT,Ip Ownership Assignment,4.0,High,True,True,4.0,4.0,3.0,Medium,High
+R44,XENCORINC_10_25_2013-EX-10.24-COLLABORATION AGREEMENT (3),Insurance,2.0,Low,True,True,2.0,2.0,1.0,Low,Low
+R45,EcoScienceSolutionsInc_20171117_8-K_EX-10.1_10956472_EX-10.1_Endorsement Agreement,Renewal Term,4.0,High,True,True,4.0,4.0,2.0,Low,High
+R46,"IOVANCEBIOTHERAPEUTICS,INC_08_03_2017-EX-10.1-STRATEGIC ALLIANCE AGREEMENT",Ip Ownership Assignment,5.0,High,True,True,5.0,5.0,4.0,High,High
+R47,PlayboyEnterprisesInc_20090220_10-QA_EX-10.2_4091580_EX-10.2_Content License Agreement_ Marketing Agreement_ Sales-Purchase Agreement1,Most Favored Nation,2.0,Low,True,False,3.0,3.0,3.0,Medium,Medium
+R48,IMAGEWARESYSTEMSINC_12_20_1999-EX-10.22-MAINTENANCE AGREEMENT,Notice Period To Terminate Renewal,2.0,Low,True,True,2.0,2.0,2.0,Low,Low
+R49,DataCallTechnologies_20060918_SB-2A_EX-10.9_944510_EX-10.9_Content License Agreement,Renewal Term,4.0,High,True,False,3.0,3.0,2.0,Low,Medium
+R50,"INNOVIVA,INC_08_07_2014-EX-10.1-COLLABORATION AGREEMENT",Audit Rights,1.0,Low,True,True,1.0,1.0,1.0,Low,Low
+R51,Microgenics Corporation - Collaborative Development and Commercialization Agreement,Audit Rights,1.0,Low,True,True,1.0,1.0,3.0,Medium,Low
+R52,SCOUTCAMINC_05_12_2020-EX-10.22-SERVICES AGREEMENT,Non-Compete,5.0,High,True,True,5.0,5.0,4.0,High,High
+R53,MPLXLP_06_17_2015-EX-10.1-TRANSPORTATION SERVICES AGREEMENT,Most Favored Nation,3.0,Medium,True,False,3.0,3.0,3.0,Medium,Medium
+R54,FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement,Anti-Assignment,2.0,Low,True,True,2.0,2.0,3.0,Medium,Low
+R55,"ADIANUTRITION,INC_04_01_2005-EX-10.D2-RESELLER AGREEMENT",Anti-Assignment,3.0,Medium,True,True,3.0,3.0,4.0,High,Medium
+R56,AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement1,Termination For Convenience,2.0,Low,True,False,3.0,2.0,3.0,Medium,Medium
+R57,GarrettMotionInc_20181001_8-K_EX-2.4_11364532_EX-2.4_Intellectual Property Agreement,Change Of Control,5.0,High,True,False,4.0,4.0,5.0,High,High
+R58,TICKETSCOMINC_06_22_1999-EX-10.22-SPONSORSHIP AGREEMENT,Uncapped Liability,5.0,High,True,False,5.0,5.0,2.0,Low,High
+R59,SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT,Liquidated Damages,4.0,High,False,,,,3.0,Medium,
+R60,STAMPSCOMINC_06_24_1999-EX-10.18-SPONSORSHIP AGREEMENT,Anti-Assignment,1.0,Low,True,True,1.0,1.0,1.0,Low,Low
+R61,VirtuosoSurgicalInc_20191227_1-A_EX1A-6 MAT CTRCT_11933379_EX1A-6 MAT CTRCT_License Agreement,Termination For Convenience,3.0,Medium,True,False,3.0,3.0,2.0,Low,Medium
+R62,AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT,Notice Period To Terminate Renewal,3.0,Medium,True,False,2.0,2.0,3.0,Medium,Low
+R63,RaeSystemsInc_20001114_10-Q_EX-10.57_2631790_EX-10.57_Co-Branding Agreement,Change Of Control,4.0,High,True,True,4.0,4.0,4.0,High,High
+R64,MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT,Exclusivity,4.0,High,True,False,4.0,4.0,2.0,Low,High
+R65,BUFFALOWILDWINGSINC_06_05_1998-EX-10.3-FRANCHISE AGREEMENT,Liquidated Damages,3.0,Medium,False,,,,2.0,Low,
+R66,"INNOVIVA,INC_08_07_2014-EX-10.1-COLLABORATION AGREEMENT",Ip Ownership Assignment,4.0,High,True,False,4.0,4.0,2.0,Low,High
+R67,"CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT",Liquidated Damages,3.0,Medium,False,,,,4.0,High,
+R68,StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement,Non-Compete,3.0,Medium,True,True,4.0,4.0,4.0,High,High
+R69,DataCallTechnologies_20060918_SB-2A_EX-10.9_944510_EX-10.9_Content License Agreement,Audit Rights,2.0,Low,True,True,2.0,2.0,3.0,Medium,Low
+R70,BLACKSTONEGSOLONG-SHORTCREDITINCOMEFUND_05_11_2020-EX-99.(K)(1)-SERVICE AGREEMENT,Notice Period To Terminate Renewal,2.0,Low,True,False,2.0,2.0,3.0,Medium,Low
+R71,"HOSPITALITYINVESTORSTRUST,INC_04_07_2014-EX-10.26-FRANCHISE AGREEMENT",Liquidated Damages,4.0,High,True,True,2.0,2.0,5.0,High,Low
+R72,UpjohnInc_20200121_10-12G_EX-2.6_11948692_EX-2.6_Manufacturing Agreement_ Supply Agreement,Uncapped Liability,5.0,High,True,False,5.0,5.0,4.0,High,High
+R73,AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement,Insurance,2.0,Low,True,True,2.0,2.0,1.0,Low,Low
+R74,MPLXLP_06_17_2015-EX-10.1-TRANSPORTATION SERVICES AGREEMENT,Termination For Convenience,3.0,Medium,False,,,,3.0,Medium,
+R75,GOLDRESOURCECORP_12_11_2008-EX-10.1-STRATEGIC ALLIANCE AGREEMENT,Most Favored Nation,3.0,Medium,False,,,,3.0,Medium,
+R76,RaeSystemsInc_20001114_10-Q_EX-10.57_2631790_EX-10.57_Co-Branding Agreement,Uncapped Liability,5.0,High,True,False,5.0,5.0,2.0,Low,High

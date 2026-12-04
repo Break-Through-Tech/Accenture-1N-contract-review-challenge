@@ -1,0 +1,83 @@
+rank,contract_id,risk_points,n_high,n_medium,n_risk_clauses,max_score,top_category,not_found_flags,n_missing,priority,priority_reason
+1,PlayboyEnterprisesInc_20090220_10-QA_EX-10.2_4091580_EX-10.2_Content License Agreement_ Marketing Agreement_ Sales-Purchase Agreement1,14.0,5,2,10,5.0,Uncapped Liability,,0,Review first,14 risk points (Review first from 8).
+2,BUFFALOWILDWINGSINC_06_05_1998-EX-10.3-FRANCHISE AGREEMENT,12.0,4,2,9,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Review first,12 risk points (Review first from 8).
+3,DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10_Affiliate Agreement,12.0,4,2,10,5.0,Uncapped Liability,,0,Review first,12 risk points (Review first from 8).
+4,GopageCorp_20140221_10-K_EX-10.1_8432966_EX-10.1_Content License Agreement,12.0,4,3,8,5.0,Uncapped Liability,,0,Review first,12 risk points (Review first from 8).
+5,LiquidmetalTechnologiesInc_20200205_8-K_EX-10.1_11968198_EX-10.1_Development Agreement,12.0,4,3,10,5.0,Uncapped Liability,,0,Review first,12 risk points (Review first from 8).
+6,Microgenics Corporation - Collaborative Development and Commercialization Agreement,12.0,4,2,9,5.0,Uncapped Liability,,0,Review first,12 risk points (Review first from 8).
+7,UpjohnInc_20200121_10-12G_EX-2.6_11948692_EX-2.6_Manufacturing Agreement_ Supply Agreement,11.0,3,3,9,5.0,Uncapped Liability,,0,Review first,11 risk points (Review first from 8).
+8,NeoformaInc_19991202_S-1A_EX-10.26_5224521_EX-10.26_Co-Branding Agreement,10.0,4,1,8,5.0,Uncapped Liability,,0,Review first,10 risk points (Review first from 8).
+9,"INNOVIVA,INC_08_07_2014-EX-10.1-COLLABORATION AGREEMENT",10.0,3,3,9,5.0,Uncapped Liability,,0,Review first,10 risk points (Review first from 8).
+10,StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement,10.0,3,3,9,5.0,Uncapped Liability,,0,Review first,10 risk points (Review first from 8).
+11,"HOSPITALITYINVESTORSTRUST,INC_04_07_2014-EX-10.26-FRANCHISE AGREEMENT",9.0,4,0,8,5.0,Uncapped Liability,,0,Review first,9 risk points (Review first from 8).
+12,RaeSystemsInc_20001114_10-Q_EX-10.57_2631790_EX-10.57_Co-Branding Agreement,9.0,3,2,7,5.0,Uncapped Liability,,0,Review first,9 risk points (Review first from 8).
+13,XENCORINC_10_25_2013-EX-10.24-COLLABORATION AGREEMENT (3),9.0,3,1,6,5.0,Uncapped Liability,,0,Review first,9 risk points (Review first from 8).
+14,"ADIANUTRITION,INC_04_01_2005-EX-10.D2-RESELLER AGREEMENT",9.0,2,4,7,5.0,Uncapped Liability,,0,Review first,9 risk points (Review first from 8).
+15,REGANHOLDINGCORP_03_31_2008-EX-10-LICENSE AND HOSTING AGREEMENT,8.0,3,1,5,5.0,Uncapped Liability,,0,Review first,8 risk points (Review first from 8).
+16,"Magenta Therapeutics, Inc. - Master Development and Manufacturing Agreement",8.0,2,2,8,5.0,Uncapped Liability,,0,Review first,8 risk points (Review first from 8).
+17,BLACKSTONEGSOLONG-SHORTCREDITINCOMEFUND_05_11_2020-EX-99.(K)(1)-SERVICE AGREEMENT,7.0,3,0,5,5.0,Uncapped Liability,,0,Normal,7 risk points (3 High clauses).
+18,GarrettMotionInc_20181001_8-K_EX-2.4_11364532_EX-2.4_Intellectual Property Agreement,7.0,3,0,4,5.0,Uncapped Liability,,0,Normal,7 risk points (3 High clauses).
+19,ADAPTIMMUNETHERAPEUTICSPLC_04_06_2017-EX-10.11-STRATEGIC ALLIANCE AGREEMENT,7.0,2,2,7,5.0,Uncapped Liability,,0,Normal,7 risk points (2 High clauses).
+20,INTRICONCORP_03_10_2009-EX-10.22-Strategic Alliance Agreement,7.0,2,2,6,5.0,Uncapped Liability,,0,Normal,7 risk points (2 High clauses).
+21,LOYALTYPOINTINC_11_16_2004-EX-10.2-RESELLER AGREEMENT,7.0,2,2,6,5.0,Uncapped Liability,,0,Normal,7 risk points (2 High clauses).
+22,ReynoldsConsumerProductsInc_20200121_S-1A_EX-10.22_11948918_EX-10.22_Service Agreement,7.0,2,2,5,5.0,Uncapped Liability,,0,Normal,7 risk points (2 High clauses).
+23,AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement1,7.0,1,4,8,5.0,Uncapped Liability,,0,Normal,7 risk points (1 High clause).
+24,EcoScienceSolutionsInc_20171117_8-K_EX-10.1_10956472_EX-10.1_Endorsement Agreement,6.0,3,0,4,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,6 risk points (3 High clauses).
+25,"BLUEHILLSBANCORP,INC_05_20_2014-EX-1.1-AGENCY AGREEMENT",6.0,2,1,4,5.0,Uncapped Liability,,0,Normal,6 risk points (2 High clauses).
+26,BloomEnergyCorp_20180321_DRSA (on S-1)_EX-10_11240356_EX-10_Maintenance Agreement,6.0,2,1,4,5.0,Uncapped Liability,,0,Normal,6 risk points (2 High clauses).
+27,"IOVANCEBIOTHERAPEUTICS,INC_08_03_2017-EX-10.1-STRATEGIC ALLIANCE AGREEMENT",6.0,2,0,4,5.0,Uncapped Liability,,0,Normal,6 risk points (2 High clauses).
+28,"KIROMICBIOPHARMA,INC_05_11_2020-EX-10.23-CONSULTING AGREEMENT",6.0,2,1,4,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,6 risk points (2 High clauses).
+29,SCOUTCAMINC_05_12_2020-EX-10.22-SERVICES AGREEMENT,6.0,2,1,4,5.0,Non-Compete,No limitation of liability found — check.,1,Normal,6 risk points (2 High clauses).
+30,XYBERNAUTCORP_07_12_2002-EX-4-SPONSORSHIP AGREEMENT,6.0,2,1,4,5.0,Uncapped Liability,,0,Normal,6 risk points (2 High clauses).
+31,"ADUROBIOTECH,INC_06_02_2020-EX-10.7-CONSULTING AGREEMENT",6.0,2,2,5,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,6 risk points (2 High clauses).
+32,BICYCLETHERAPEUTICSPLC_03_10_2020-EX-10.11-SERVICE AGREEMENT,6.0,2,2,4,4.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,6 risk points (2 High clauses).
+33,AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement,5.0,2,0,5,5.0,Uncapped Liability,,0,Normal,5 risk points (2 High clauses).
+34,"CARDAX,INC_08_19_2014-EX-10.1-COLLABORATION AGREEMENT",5.0,2,0,5,5.0,Uncapped Liability,,0,Normal,5 risk points (2 High clauses).
+35,IMAGEWARESYSTEMSINC_12_20_1999-EX-10.22-MAINTENANCE AGREEMENT,5.0,2,0,4,5.0,Uncapped Liability,,0,Normal,5 risk points (2 High clauses).
+36,TICKETSCOMINC_06_22_1999-EX-10.22-SPONSORSHIP AGREEMENT,5.0,2,0,4,5.0,Uncapped Liability,,0,Normal,5 risk points (2 High clauses).
+37,MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT,5.0,2,1,5,4.0,Change Of Control,,0,Normal,5 risk points (2 High clauses).
+38,ZEBRATECHNOLOGIESCORP_04_16_2014-EX-10.1-INTELLECTUAL PROPERTY AGREEMENT,5.0,2,1,4,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,5 risk points (2 High clauses).
+39,STARTECGLOBALCOMMUNICATIONSCORP_11_16_1998-EX-10.30-CONSTRUCTION AND MAINTENANCE AGREEMENT,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
+40,VirtuosoSurgicalInc_20191227_1-A_EX1A-6 MAT CTRCT_11933379_EX1A-6 MAT CTRCT_License Agreement,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
+41,WebmdHealthCorp_20050908_S-1A_EX-10.7_1027007_EX-10.7_Content License Agreement,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
+42,AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT,4.0,2,0,5,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,4 risk points (2 High clauses).
+43,PROLONGINTERNATIONALCORP_03_23_1998-EX-10.16-SPONSORSHIP AGREEMENT,4.0,2,0,4,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,4 risk points (2 High clauses).
+44,STAMPSCOMINC_06_24_1999-EX-10.18-SPONSORSHIP AGREEMENT,4.0,1,1,4,5.0,Uncapped Liability,,0,Normal,4 risk points (1 High clause).
+45,SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT,4.0,1,1,4,5.0,Uncapped Liability,,0,Normal,4 risk points (1 High clause).
+46,ABILITYINC_06_15_2020-EX-4.25-SERVICES AGREEMENT,4.0,1,2,4,4.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,4 risk points (1 High clause).
+47,FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement,4.0,1,2,5,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,4 risk points (1 High clause).
+48,PalmerSquareCapitalBdcInc_20200116_10-12GA_EX-10.6_11949289_EX-10.6_Trademark License Agreement,4.0,1,2,3,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,4 risk points (1 High clause).
+49,"ADMA BioManufacturing, LLC -  Amendment #3 to Manufacturing Agreement ",3.0,1,0,2,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
+50,ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT,3.0,1,0,4,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
+51,CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate Agreement,3.0,1,0,1,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
+52,HUBEIMINKANGPHARMACEUTICALLTD_09_19_2006-EX-10.1-OUTSOURCING AGREEMENT,3.0,1,0,2,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
+53,"THERAVANCEBIOPHARMA,INC_05_08_2020-EX-10.2-SERVICE AGREEMENT",3.0,1,0,1,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
+54,MPLXLP_06_17_2015-EX-10.1-TRANSPORTATION SERVICES AGREEMENT,3.0,1,1,5,4.0,Renewal Term,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
+55,NYLIACVARIABLEANNUITYSEPARATEACCOUNTIII_04_10_2020-EX-99.8.KK-SERVICE AGREEMENT,3.0,1,1,3,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
+56,"CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT",3.0,0,3,4,3.0,Change Of Control,,0,Normal,3 risk points (0 High clauses).
+57,REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT,3.0,0,3,5,3.0,Exclusivity,No limitation of liability found — check.,1,Normal,3 risk points (0 High clauses).
+58,"SPIENERGYCO,LTD_03_09_2011-EX-99.5-OPERATIONS AND MAINTENANCE AGREEMENT",3.0,0,3,5,3.0,Renewal Term,No limitation of liability found — check.,1,Normal,3 risk points (0 High clauses).
+59,NUVEEN - REMARKETING AGREEMENT,2.0,1,0,3,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,2 risk points (1 High clause).
+60,RUBIOSRESTAURANTSINC_03_31_2008-EX-10.75-SPONSORSHIP AGREEMENT,2.0,1,0,3,4.0,Exclusivity,,0,Normal,2 risk points (1 High clause).
+61,ATMOSENERGYCORP_11_22_2002-EX-10.17-TRANSPORTATION SERVICE AGREEMENT,2.0,0,2,3,3.0,Renewal Term,No limitation of liability found — check.,1,Normal,2 risk points (0 High clauses).
+62,DataCallTechnologies_20060918_SB-2A_EX-10.9_944510_EX-10.9_Content License Agreement,2.0,0,2,5,3.0,Renewal Term,No limitation of liability found — check.,1,Normal,2 risk points (0 High clauses).
+63,ALLISONTRANSMISSIONHOLDINGSINC_12_15_2014-EX-99.1-COOPERATION AGREEMENT,1.0,0,1,1,3.0,Anti-Assignment,No limitation of liability found — check.,1,Normal,"Only 1 risk points, but 1 missing protection to check."
+64,CUROGROUPHOLDINGSCORP_05_04_2020-EX-10.3-SERVICING AGREEMENT,1.0,0,1,1,3.0,Termination For Convenience,No limitation of liability found — check.,1,Normal,"Only 1 risk points, but 1 missing protection to check."
+65,"GWG HOLDINGS, INC. - ORDERLY MARKETING AGREEMENT",1.0,0,1,2,3.0,Termination For Convenience,No limitation of liability found — check.,1,Normal,"Only 1 risk points, but 1 missing protection to check."
+66,ALAMOGORDOFINANCIALCORP_12_16_1999-EX-1-AGENCY AGREEMENT,0.0,0,0,1,2.0,Audit Rights,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+67,"BORROWMONEYCOM,INC_06_11_2020-EX-10.1-JOINT VENTURE AGREEMENT",0.0,0,0,1,2.0,Insurance,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+68,GOLDRESOURCECORP_12_11_2008-EX-10.1-STRATEGIC ALLIANCE AGREEMENT,0.0,0,0,2,2.0,Anti-Assignment,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+69,"GRIDIRONBIONUTRIENTS,INC_02_05_2020-EX-10.3-SUPPLY AGREEMENT",0.0,0,0,1,2.0,Anti-Assignment,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+70,"ROCKYMOUNTAINCHOCOLATEFACTORY,INC_12_23_2019-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",0.0,0,0,1,2.0,Anti-Assignment,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+71,"NETGEAR,INC_04_21_2003-EX-10.16-AMENDMENT TO THE DISTRIBUTOR AGREEMENT BETWEEN INGRAM MICRO AND NETGEAR",0.0,0,0,1,1.0,Anti-Assignment,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+72,ATENTOSA_07_06_2020-EX-99.1-JOINT FILING AGREEMENT,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+73,CHINARECYCLINGENERGYCORP_11_14_2013-EX-10.6-Cooperation Agreement,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+74,FEDERATEDGOVERNMENTINCOMESECURITIESINC_04_28_2020-EX-99.SERV AGREE-SERVICES AGREEMENT_SECONDAMENDMENT,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+75,Freecook_20180605_S-1_EX-10.3_11233807_EX-10.3_Hosting Agreement,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+76,GULFSOUTHMEDICALSUPPLYINC_12_24_1997-EX-4-AFFILIATE AGREEMENT,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+77,NELNETINC_04_08_2020-EX-1-JOINT FILING AGREEMENT,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+78,PrudentialBancorpInc_20170606_8-K_EX-10.4_10474434_EX-10.4_Endorsement Agreement,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+79,VERSOTECHNOLOGIESINC_12_28_2007-EX-99.3-INTELLECTUAL PROPERTY AGREEMENT,0.0,0,0,0,0.0,,No limitation of liability found — check.,1,Normal,"Only 0 risk points, but 1 missing protection to check."
+80,GOCALLINC_03_30_2000-EX-10.7-Promotion Agreement,0.0,0,0,1,2.0,Audit Rights,,0,Low,"0 risk points, no High clause and no missing protection."
+81,IbioInc_20200313_8-K_EX-10.1_12052678_EX-10.1_Development Agreement,0.0,0,0,1,2.0,Anti-Assignment,,0,Low,"0 risk points, no High clause and no missing protection."
+82,SouthernStarEnergyInc_20051202_SB-2A_EX-9_801890_EX-9_Affiliate Agreement,0.0,0,0,0,0.0,,,0,Low,"0 risk points, no High clause and no missing protection."
