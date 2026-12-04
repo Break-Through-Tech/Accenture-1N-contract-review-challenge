@@ -148,6 +148,12 @@ The top-ranked validation contract's report, with its clause table and evidence,
   sentence makes the rules say "no amount found".
 - **Contracts without a liability cap rank low.** They have fewer risky clause types overall. The
   "Not found" flag keeps them out of Low, but doesn't raise them (`docs/contract_scoring.md`).
+- **The priority partly measures contract length.** Risk points are summed, so contracts with more clause
+  types score higher: on train + tune gold, points correlate 0.59 with length and 0.84 with the number of
+  clause types found.
+- **The "Renewal found but no notice period" flag is mostly wrong:** 11 of its 13 validation flags are
+  false, because the classifier missed the notice-period clause. The "no limitation of liability" flag is
+  wrong for 5 of 38 (`docs/contract_scoring.md`).
 - **Live mode hasn't been run here with the real weights**, which aren't in the repo. It was checked
   end to end with stand-in weights, and `predict_check.py` (#31) checked that the weights reproduce the
   saved probabilities.

@@ -129,6 +129,24 @@ instead of 11. For a triage queue, missing a risky contract costs more than an e
 clauses count in full at their base weight. That ranks about the same as before, without reading unrelated
 text. The confidence is shown next to every score, so the reviewer can see which High clauses are uncertain.
 
+## Checks without risk labels
+
+`python notebooks/contract_level_checks.py` (about 1 minute) writes `label_free_checks.json` and
+`weight_sensitivity_train_tune_gold.csv`. Nothing was changed because of these results.
+
+- **The priority partly measures how long and broad a contract is.** On train + tune gold, risk points
+  correlate 0.59 with contract length and 0.84 with the number of clause types found. The median
+  Review-first contract has 70,561 characters, against 25,242 for Normal. That follows from summing points:
+  more clause types, more points.
+- **No single weight drives the queue.** Moving any one category weight by ±1 changes the priority of at
+  most 20 of the 326 train + tune contracts (6%); Renewal Term and Exclusivity matter most. Lowering
+  Uncapped Liability from 5 to 4 changes only 4, so fixing the most over-rated weight alone won't reshuffle
+  the queue much.
+- **The "renewal but no notice period" flag is mostly wrong** (validation, report only): 11 of its 13 flags
+  are false, because the classifier missed a notice-period clause that is there, and it misses 4 of the 6
+  real cases. The "no limitation of liability" flag is better: 5 of 38 false, none missed. Any change to
+  the renewal flag should be decided on tune.
+
 ## Known limits
 
 - **Contracts without a liability cap score low.** On train + tune gold, the 144 contracts with no cap
