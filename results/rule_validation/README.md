@@ -72,14 +72,20 @@ themselves.
 ## Gold spans vs model predictions (`gold_vs_model.csv`)
 
 The same 76 clauses were scored from the model's own evidence (#32 saved predictions), to separate rule
-errors from classifier errors:
+errors from classifier errors. Model evidence is scored the way the pipeline scores it: #32's fallback
+sentences are left out, and a clause with nothing else is "unconfirmed" and gets its base weight
+(`docs/contract_scoring.md`).
 
 - The model **missed 19 of the 76 clauses** (25%), most often Liquidated Damages (4), Termination for
   Convenience, Non-Compete and Exclusivity (3 each). A missed clause gets no score at all. That's a bit worse
   than the "misses roughly 1 in 5" in the risk-factor table.
-- On the 57 clauses it found, rules run on the model's evidence agree with the consensus **as well as
-  rules run on the gold spans**: Spearman 0.35 vs 0.36, kappa 0.23 vs 0.20. 81% of those clauses get the
-  same score either way.
+- Of the 57 clauses it found, **21 are unconfirmed**: no wording typical of the clause was found in the
+  flagged passage.
+- On the 57, rules run on the model's evidence agree with the consensus **as well as rules run on the gold
+  spans**: Spearman 0.36 vs 0.36, kappa 0.26 vs 0.20. 79% of those clauses get the same score either way.
+- Scoring the fallback sentences as well, as before, agrees slightly less (Spearman 0.35, kappa 0.23), so
+  leaving them out doesn't cost agreement. That's a check, not a reason for the change; the change was
+  decided on tune.
 
 So for clauses the model finds, the weak agreement comes from the **rules**, not the classifier. The
 classifier's cost is the clauses it misses.

@@ -30,6 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import clause_confidence as CC
 import risk_rules as R
 import risk_validation_set as V
 
@@ -83,18 +84,25 @@ def gold_rule_scores(sample: pd.DataFrame) -> pd.Series:
 
 
 def model_rule_scores(sample: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
-    """Rule score from the model's own evidence for each sampled (contract, category).
+    """Rule score from the model's own evidence for each sampled (contract, category), scored as the pipeline does.
 
-    Same unit as the pipeline: all evidence rows for the pair joined in offset order. ``found`` is False when
-    the model didn't flag that category in that contract at all (a classifier miss for a gold clause).
+    Evidence rows for the pair are joined in offset order. #32's fallback sentences are left out, and a clause
+    with nothing else is "unconfirmed" and scored at its base weight (``clause_confidence``). ``found`` is False
+    when the model didn't flag that category in that contract at all (a classifier miss for a gold clause).
+    ``model_rule_score_fallback_text`` is the score from all rows, fallback sentences included, as before.
     """
     pred = predictions.sort_values(["contract_id", "category", "start"])
-    joined = pred.groupby(["contract_id", "category"])["evidence_text"].agg(R.JOINER.join)
+    is_fallback = pred["method"] == CC.FALLBACK_METHOD if "method" in pred else pd.Series(False, index=pred.index)
+    every = pred.groupby(["contract_id", "category"])["evidence_text"].agg(R.JOINER.join)
+    confirmed = pred[~is_fallback].groupby(["contract_id", "category"])["evidence_text"].agg(R.JOINER.join)
     rows = []
     for cid, c in sample.iterrows():
-        text = joined.get((c.contract_id, c.category))
-        score = R.score_clause(c.category, text)[0] if text is not None else np.nan
-        rows.append({"clause_id": cid, "found": text is not None, "model_rule_score": score})
+        key = (c.contract_id, c.category)
+        found, ok = key in every.index, key in confirmed.index
+        score = (R.score_clause(c.category, confirmed[key] if ok else CC.NO_WORDING)[0] if found else np.nan)
+        rows.append({"clause_id": cid, "found": found, "confirmed": ok if found else None,
+                     "model_rule_score": score,
+                     "model_rule_score_fallback_text": R.score_clause(c.category, every[key])[0] if found else np.nan})
     return pd.DataFrame(rows).set_index("clause_id")
 
 
@@ -158,6 +166,8 @@ def run(annotation_dir: Path, predictions_path: Path, output_dir: Path) -> dict:
     m_bucket = m_score.map(R.risk_bucket)
     model_vs_consensus = agreement(m_score, m_bucket, cons_score[found], cons_bucket[found])
     gold_same_clauses = agreement(rule[found], rule_bucket[found], cons_score[found], cons_bucket[found])
+    old_score = model.loc[found, "model_rule_score_fallback_text"]
+    model_fallback_text = agreement(old_score, old_score.map(R.risk_bucket), cons_score[found], cons_bucket[found])
 
     table = sample[["contract_id", "category"]].join(
         pd.DataFrame({"gold_rule_score": rule, "gold_rule_bucket": rule_bucket})).join(model).join(
@@ -184,7 +194,9 @@ def run(annotation_dir: Path, predictions_path: Path, output_dir: Path) -> dict:
         "model": {
             "clauses_found_by_model": int(found.sum()),
             "clauses_missed_by_model": int((~found).sum()),
+            "clauses_found_unconfirmed": int((~model.loc[found, "confirmed"].astype(bool)).sum()),
             "rules_vs_consensus_model_evidence": model_vs_consensus,
+            "rules_vs_consensus_model_evidence_scoring_fallback_text": model_fallback_text,
             "rules_vs_consensus_gold_same_clauses": gold_same_clauses,
             "gold_vs_model_rule_score_same": float((rule[found] == m_score).mean()),
             "gold_vs_model_rule_bucket_same": float((rule_bucket[found] == m_bucket).mean()),

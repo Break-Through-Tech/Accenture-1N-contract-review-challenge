@@ -53,7 +53,14 @@
   "model": {
     "clauses_found_by_model": 57,
     "clauses_missed_by_model": 19,
+    "clauses_found_unconfirmed": 21,
     "rules_vs_consensus_model_evidence": {
+      "spearman": 0.360689669446241,
+      "cohen_kappa": 0.25836431226765805,
+      "exact_bucket_match": 0.5087719298245614,
+      "mean_abs_score_gap": 1.0175438596491229
+    },
+    "rules_vs_consensus_model_evidence_scoring_fallback_text": {
       "spearman": 0.3529490612238157,
       "cohen_kappa": 0.22829131652661064,
       "exact_bucket_match": 0.49122807017543857,
@@ -65,7 +72,7 @@
       "exact_bucket_match": 0.47368421052631576,
       "mean_abs_score_gap": 1.0701754385964912
     },
-    "gold_vs_model_rule_score_same": 0.8070175438596491,
-    "gold_vs_model_rule_bucket_same": 0.8596491228070176
+    "gold_vs_model_rule_score_same": 0.7894736842105263,
+    "gold_vs_model_rule_bucket_same": 0.8421052631578947
   }
 }

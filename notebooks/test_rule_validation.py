@@ -43,6 +43,20 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(np.isnan(out.loc["R2", "model_rule_score"]))
 
 
+    def test_fallback_sentences_are_not_scored(self):
+        sample = pd.DataFrame({"contract_id": ["a", "b"], "category": ["Audit Rights", "Audit Rights"],
+                               "evidence_text": ["x", "y"]}, index=pd.Index(["R1", "R2"], name="clause_id"))
+        pred = pd.DataFrame({"contract_id": ["a", "a", "b"], "category": ["Audit Rights"] * 3, "start": [10, 50, 5],
+                             "evidence_text": ["Licensor may audit the books.", "at any time without prior notice.",
+                                               "at any time without prior notice."],
+                             "method": ["category_regex", RV.CC.FALLBACK_METHOD, RV.CC.FALLBACK_METHOD]})
+        out = RV.model_rule_scores(sample, pred)
+        weight = R.RULES["Audit Rights"]["weight"]
+        self.assertEqual(out["confirmed"].tolist(), [True, False])
+        self.assertEqual(out["model_rule_score"].tolist(), [weight, weight])          # fallback text ignored
+        self.assertGreater(out.loc["R2", "model_rule_score_fallback_text"], weight)    # the old way read it
+
+
 class RunTests(unittest.TestCase):
     def test_run_on_the_committed_validation_set(self):
         with tempfile.TemporaryDirectory() as tmp:
