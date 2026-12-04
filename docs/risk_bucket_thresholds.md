@@ -4,26 +4,26 @@ Risk rules assign each found clause a score from 1 to 5. The selected cutoffs ar
 
 ## Gold-score comparison
 
-The analysis scores one joined clause per contract/category from gold CUAD answer spans, using the internal 260-contract train split. It does not use model predictions or probabilities. The plotted score distribution is `results/risk_rules/score_distribution.png`.
+The analysis scores one joined clause per contract/category from gold CUAD answer spans, using the internal 260-contract train split. Spans are cleaned exactly like the contract text the model and rules see (`risk_validation_set.load_gold_spans`, as in #36, #37 and #39); an earlier version read the raw answer text, which scored 13 train clauses differently and moved 6 of them to another bucket, without changing the cutoffs. It does not use model predictions or probabilities. The plotted score distribution is `results/risk_rules/score_distribution.png`.
 
 | Gold score | Train clauses | Share |
 |---:|---:|---:|
-| 1 | 156 | 15.1% |
-| 2 | 272 | 26.3% |
-| 3 | 194 | 18.7% |
-| 4 | 292 | 28.2% |
-| 5 | 121 | 11.7% |
+| 1 | 158 | 15.3% |
+| 2 | 271 | 26.2% |
+| 3 | 196 | 18.9% |
+| 4 | 286 | 27.6% |
+| 5 | 124 | 12.0% |
 
 Two cutoff strategies were compared. The nearest-thirds method exhaustively tests boundaries between observed integer scores, keeps tied scores together, and minimizes the sum of squared deviations from equal bucket sizes. If partitions tie, it prefers cutoffs closest to the semantic 2/3 boundaries, then the lower boundaries.
 
 | Method | Cutoffs (Low / Medium / High) | Train bucket counts (share) |
 |---|---|---|
-| Score-meaning bands | 1–2 / 3 / 4–5 | 428 (41.4%) / 194 (18.7%) / 413 (39.9%) |
-| Nearest thirds | 1–2 / 3 / 4–5 | 428 (41.4%) / 194 (18.7%) / 413 (39.9%) |
+| Score-meaning bands | 1–2 / 3 / 4–5 | 429 (41.4%) / 196 (18.9%) / 410 (39.6%) |
+| Nearest thirds | 1–2 / 3 / 4–5 | 429 (41.4%) / 196 (18.9%) / 410 (39.6%) |
 
 Because scores have only five discrete values, the closest available split is not equal thirds: moving the 3-score group would make the overall sizes less balanced. The distribution-based and score-meaning methods select the same boundaries, so the semantic bands are retained: they are straightforward to explain and preserve the score scale's meaning.
 
-Applied unchanged as descriptive checks, those cutoffs put tune (66 contracts) at 109 / 53 / 105 clauses (40.8% / 19.9% / 39.3%) and validation (82 contracts) at 131 / 65 / 122 (41.2% / 20.4% / 38.4%). In train, the three buckets include 9, 11, and 10 of the 13 scored categories; in tune, 8, 11, and 9; in validation, 7, 10, and 9. These are distribution and category-coverage checks only. CUAD has no legal-risk labels, so this comparison cannot establish legal accuracy or correctness.
+Applied unchanged as descriptive checks, those cutoffs put tune (66 contracts) at 108 / 55 / 104 clauses (40.4% / 20.6% / 39.0%) and validation (82 contracts) at 131 / 66 / 121 (41.2% / 20.8% / 38.1%). In train, the three buckets include 9, 11, and 10 of the 13 scored categories; in tune, 8, 11, and 9; in validation, 7, 10, and 9. These are distribution and category-coverage checks only. CUAD has no legal-risk labels, so this comparison cannot establish legal accuracy or correctness.
 
 ## Gold clause examples
 
