@@ -36,23 +36,23 @@ rank,contract_id,risk_points,n_high,n_medium,n_risk_clauses,max_score,top_catego
 35,IMAGEWARESYSTEMSINC_12_20_1999-EX-10.22-MAINTENANCE AGREEMENT,5.0,2,0,4,5.0,Uncapped Liability,,0,Normal,5 risk points (2 High clauses).
 36,TICKETSCOMINC_06_22_1999-EX-10.22-SPONSORSHIP AGREEMENT,5.0,2,0,4,5.0,Uncapped Liability,Renewal found but no notice period — check how renewal is stopped.,1,Normal,5 risk points (2 High clauses).
 37,MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT,5.0,2,1,5,4.0,Change Of Control,,0,Normal,5 risk points (2 High clauses).
-38,MPLXLP_06_17_2015-EX-10.1-TRANSPORTATION SERVICES AGREEMENT,5.0,2,1,5,4.0,Liquidated Damages,No limitation of liability found — check.,1,Normal,5 risk points (2 High clauses).
-39,ZEBRATECHNOLOGIESCORP_04_16_2014-EX-10.1-INTELLECTUAL PROPERTY AGREEMENT,5.0,2,1,4,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,5 risk points (2 High clauses).
-40,STARTECGLOBALCOMMUNICATIONSCORP_11_16_1998-EX-10.30-CONSTRUCTION AND MAINTENANCE AGREEMENT,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
-41,VirtuosoSurgicalInc_20191227_1-A_EX1A-6 MAT CTRCT_11933379_EX1A-6 MAT CTRCT_License Agreement,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
-42,WebmdHealthCorp_20050908_S-1A_EX-10.7_1027007_EX-10.7_Content License Agreement,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
-43,AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT,4.0,2,0,5,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,4 risk points (2 High clauses).
-44,PROLONGINTERNATIONALCORP_03_23_1998-EX-10.16-SPONSORSHIP AGREEMENT,4.0,2,0,4,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,4 risk points (2 High clauses).
-45,STAMPSCOMINC_06_24_1999-EX-10.18-SPONSORSHIP AGREEMENT,4.0,1,1,4,5.0,Uncapped Liability,Renewal found but no notice period — check how renewal is stopped.,1,Normal,4 risk points (1 High clause).
-46,SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT,4.0,1,1,4,5.0,Uncapped Liability,,0,Normal,4 risk points (1 High clause).
-47,ABILITYINC_06_15_2020-EX-4.25-SERVICES AGREEMENT,4.0,1,2,4,4.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,4 risk points (1 High clause).
-48,FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement,4.0,1,2,5,4.0,Change Of Control,No limitation of liability found — check. | Renewal found but no notice period — check how renewal is stopped.,2,Normal,4 risk points (1 High clause).
-49,PalmerSquareCapitalBdcInc_20200116_10-12GA_EX-10.6_11949289_EX-10.6_Trademark License Agreement,4.0,1,2,3,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,4 risk points (1 High clause).
-50,"ADMA BioManufacturing, LLC -  Amendment #3 to Manufacturing Agreement ",3.0,1,0,2,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
-51,ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT,3.0,1,0,4,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
-52,CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate Agreement,3.0,1,0,1,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
-53,HUBEIMINKANGPHARMACEUTICALLTD_09_19_2006-EX-10.1-OUTSOURCING AGREEMENT,3.0,1,0,2,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
-54,"THERAVANCEBIOPHARMA,INC_05_08_2020-EX-10.2-SERVICE AGREEMENT",3.0,1,0,1,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
+38,ZEBRATECHNOLOGIESCORP_04_16_2014-EX-10.1-INTELLECTUAL PROPERTY AGREEMENT,5.0,2,1,4,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,5 risk points (2 High clauses).
+39,STARTECGLOBALCOMMUNICATIONSCORP_11_16_1998-EX-10.30-CONSTRUCTION AND MAINTENANCE AGREEMENT,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
+40,VirtuosoSurgicalInc_20191227_1-A_EX1A-6 MAT CTRCT_11933379_EX1A-6 MAT CTRCT_License Agreement,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
+41,WebmdHealthCorp_20050908_S-1A_EX-10.7_1027007_EX-10.7_Content License Agreement,5.0,1,2,5,5.0,Uncapped Liability,,0,Normal,5 risk points (1 High clause).
+42,AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT,4.0,2,0,5,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,4 risk points (2 High clauses).
+43,PROLONGINTERNATIONALCORP_03_23_1998-EX-10.16-SPONSORSHIP AGREEMENT,4.0,2,0,4,4.0,Exclusivity,No limitation of liability found — check.,1,Normal,4 risk points (2 High clauses).
+44,STAMPSCOMINC_06_24_1999-EX-10.18-SPONSORSHIP AGREEMENT,4.0,1,1,4,5.0,Uncapped Liability,Renewal found but no notice period — check how renewal is stopped.,1,Normal,4 risk points (1 High clause).
+45,SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT,4.0,1,1,4,5.0,Uncapped Liability,,0,Normal,4 risk points (1 High clause).
+46,ABILITYINC_06_15_2020-EX-4.25-SERVICES AGREEMENT,4.0,1,2,4,4.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,4 risk points (1 High clause).
+47,FuseMedicalInc_20190321_10-K_EX-10.43_11575454_EX-10.43_Distributor Agreement,4.0,1,2,5,4.0,Change Of Control,No limitation of liability found — check. | Renewal found but no notice period — check how renewal is stopped.,2,Normal,4 risk points (1 High clause).
+48,PalmerSquareCapitalBdcInc_20200116_10-12GA_EX-10.6_11949289_EX-10.6_Trademark License Agreement,4.0,1,2,3,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,4 risk points (1 High clause).
+49,"ADMA BioManufacturing, LLC -  Amendment #3 to Manufacturing Agreement ",3.0,1,0,2,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
+50,ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT,3.0,1,0,4,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
+51,CreditcardscomInc_20070810_S-1_EX-10.33_362297_EX-10.33_Affiliate Agreement,3.0,1,0,1,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
+52,HUBEIMINKANGPHARMACEUTICALLTD_09_19_2006-EX-10.1-OUTSOURCING AGREEMENT,3.0,1,0,2,5.0,Uncapped Liability,,0,Normal,3 risk points (1 High clause).
+53,"THERAVANCEBIOPHARMA,INC_05_08_2020-EX-10.2-SERVICE AGREEMENT",3.0,1,0,1,5.0,Ip Ownership Assignment,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
+54,MPLXLP_06_17_2015-EX-10.1-TRANSPORTATION SERVICES AGREEMENT,3.0,1,1,5,4.0,Renewal Term,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
 55,NYLIACVARIABLEANNUITYSEPARATEACCOUNTIII_04_10_2020-EX-99.8.KK-SERVICE AGREEMENT,3.0,1,1,3,4.0,Change Of Control,No limitation of liability found — check.,1,Normal,3 risk points (1 High clause).
 56,"CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT",3.0,0,3,4,3.0,Change Of Control,Renewal found but no notice period — check how renewal is stopped.,1,Normal,3 risk points (0 High clauses).
 57,REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT,3.0,0,3,5,3.0,Exclusivity,No limitation of liability found — check.,1,Normal,3 risk points (0 High clauses).

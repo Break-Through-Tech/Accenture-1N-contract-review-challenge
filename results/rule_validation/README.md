@@ -18,21 +18,27 @@ consistency with the annotation files, not legal correctness.
 | Comparison (76 clauses, gold spans) | Spearman (scores) | Cohen's kappa (buckets) | Exact bucket match | Mean score gap |
 |---|---|---|---|---|
 | Annotator vs annotator (mean of 3 pairs): the ceiling | 0.87 | 0.37 | 58% | 0.58 |
-| Rules vs each annotator (mean of 3) | 0.26 | 0.10 | 39% | 1.13 |
-| **Rules vs consensus** | **0.30** (95% CI 0.07–0.50) | **0.12** (95% CI −0.02–0.28) | **41%** | 1.08 |
+| Rules vs each annotator (mean of 3) | 0.23 | 0.10 | 39% | 1.16 |
+| **Rules vs consensus** | **0.27** (95% CI 0.04–0.47) | **0.12** (95% CI −0.03–0.27) | **41%** | 1.11 |
 
 Intervals are 2,000 bootstrap resamples of the clauses. The rules rank clauses only a little better than
 chance, and their bucket agreement is far below the annotators' agreement with each other.
+
+These numbers include the fix for "shall **not** be deemed a penalty", which the rules used to read as penalty
+wording. It changed one clause, R14 (Liquidated Damages), from 3 to 1. The annotators rate R14 High because
+the construction costs it reimburses are open-ended, which no rule checks, so the fix lowered agreement
+(Spearman was 0.30). The fix was made because the old reading was wrong, not to match these scores.
 
 **The main error is over-rating.** The rules call 33 clauses High, while the consensus calls 16 High:
 
 | Rule bucket ↓ / consensus → | Low | Medium | High |
 |---|---|---|---|
-| Low | 17 | 9 | 0 |
-| Medium | 3 | 6 | 8 |
+| Low | 17 | 9 | 1 |
+| Medium | 3 | 6 | 7 |
 | **High** | **16** | 9 | 8 |
 
-The rules never call a consensus-High clause Low, but 16 of their 33 High clauses are Low to the annotators.
+The rules call only one consensus-High clause Low (R14, above), but 16 of their 33 High clauses are Low to the
+annotators.
 
 **By category** (`category_bias.csv`, 6 clauses each except MFN with 4), mean rule score minus mean consensus score:
 
@@ -42,7 +48,7 @@ The rules never call a consensus-High clause Low, but 16 of their 33 High clause
 | Renewal Term (3) | +1.8 | Anti-Assignment (2) | −0.7 |
 | IP Ownership Assignment (4) | +1.7 | Change Of Control (4) | −0.5 |
 | Exclusivity (4) | +1.5 | Most Favored Nation (3) | −0.5 |
-| Non-Compete (4) | +1.0 | | |
+| Non-Compete (4) | +1.0 | Liquidated Damages (3) | −0.7 |
 
 The rules start every clause from its category weight and move at most ±2, so a category the annotators
 rate lower than its weight is over-rated almost every time. For example, the rules give every Uncapped
@@ -72,7 +78,7 @@ errors from classifier errors:
   Convenience, Non-Compete and Exclusivity (3 each). A missed clause gets no score at all. That's a bit worse
   than the "misses roughly 1 in 5" in the risk-factor table.
 - On the 57 clauses it found, rules run on the model's evidence agree with the consensus **as well as
-  rules run on the gold spans**: Spearman 0.39 vs 0.40, kappa 0.26 vs 0.20. 81% of those clauses get the
+  rules run on the gold spans**: Spearman 0.35 vs 0.36, kappa 0.23 vs 0.20. 81% of those clauses get the
   same score either way.
 
 So for clauses the model finds, the weak agreement comes from the **rules**, not the classifier. The

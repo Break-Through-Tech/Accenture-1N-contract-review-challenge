@@ -284,7 +284,7 @@ The evidence sentences touch 51% of the expert-labelled spans, and 33% of them o
 
 #### Limitations
 - **Risk scores are the team's rules, not legal advice.** Against the team's hand scores (#36, #37) they agree
-  only weakly (Spearman 0.30) and over-rate: 33 of 76 clauses High vs 16 for the annotators
+  only weakly (Spearman 0.27) and over-rate: 33 of 76 clauses High vs 16 for the annotators
   (`results/rule_validation/README.md`).
 - **"Not found — check" may be a model miss.** At these cutoffs the classifier finds 70% of labelled clause
   passages (micro recall 0.698).

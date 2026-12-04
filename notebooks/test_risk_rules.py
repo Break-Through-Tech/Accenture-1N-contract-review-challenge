@@ -185,6 +185,17 @@ class ScoreClauseTests(unittest.TestCase):
         self.assertFalse(detect("No party may assign (except by operation of law) without consent."))
         self.assertFalse(detect("No party may assign, other than by operation of law, without consent."))
 
+    def test_negated_penalty_wording_is_not_punitive(self):
+        punitive = signal("Liquidated Damages", "punitive_wording")
+        estimate = signal("Liquidated Damages", "reasonable_estimate")
+        for text in ("Such amount shall not be deemed a penalty.", "This is not intended as a penalty.",
+                     "It is not to be construed as a penalty.", "The amount is not a penalty."):
+            self.assertFalse(punitive(text), text)
+            self.assertTrue(estimate(text), text)
+        for text in ("A late delivery penalty applies.", "Payment is not excused and a penalty applies."):
+            self.assertTrue(punitive(text), text)
+            self.assertFalse(estimate(text), text)
+
     def test_worldwide_license_is_not_non_compete_geography(self):
         self.assertFalse(signal("Non-Compete", "wide_geography")("Licensor grants a worldwide license to the Software."))
 

@@ -55,7 +55,7 @@ Compared with the hand scores on 76 gold clauses (#36, #37, `results/rule_valida
 | | Spearman (scores) | Cohen's kappa (buckets) | Exact bucket match |
 |---|---|---|---|
 | Annotator vs annotator (ceiling) | 0.87 | 0.37 | 58% |
-| **Rules vs consensus** | **0.30** (95% CI 0.07–0.50) | **0.12** | **41%** |
+| **Rules vs consensus** | **0.27** (95% CI 0.04–0.47) | **0.12** | **41%** |
 
 **The rules agree only weakly with the hand scores, and they over-rate.** They call 33 of the 76 clauses
 High, while the annotators call 16 High. Most of the gap comes from four categories the annotators rate
@@ -78,7 +78,7 @@ show agreement with those files, not proven human judgment.
 - **Priorities:** 16 Review first, 63 Normal, 3 Low. 38 contracts get "No limitation of liability found —
   check" and 13 get "Renewal found but no notice period".
 - **Effect of classifier errors on the queue.** Running the same triage on the gold spans of the same
-  contracts gives risk points that correlate 0.78 (Spearman) with the model-based ones. 70 of 82
+  contracts gives risk points that correlate 0.77 (Spearman) with the model-based ones. 70 of 82
   contracts get the same priority, and the model puts 13 of the 17 gold Review-first contracts in Review
   first, with 3 extra (`gold_vs_model_contracts.csv`). Before unconfirmed clauses stopped being scored
   from their fallback sentence, it was 72 of 82 with 1 extra. The choice was made on tune, where the two
@@ -93,6 +93,12 @@ show agreement with those files, not proven human judgment.
 - An assignment clause reading "(**except** by operation of law)" was scored as *riskier*, as though it
   covered transfers by operation of law. Fixed in the rules. It changed one train and one validation
   gold clause, both staying Low.
+- A liquidated-damages clause saying the amount "shall **not** be deemed a penalty" was scored as penalty
+  wording. Fixed in the rules. No train or tune clause changed, and one validation clause dropped from
+  3 to 1. The annotators rate that clause High for a reason the rules don't check (open-ended costs), so
+  the fix lowered rules-vs-consensus Spearman from 0.30 to 0.27 (section 3).
+- #34's bucket analysis read raw gold text, unlike everything else, which reads cleaned text. 13 train
+  clauses scored differently. It now uses the cleaned text; the cutoffs didn't change.
 
 ### 5. Sample output
 

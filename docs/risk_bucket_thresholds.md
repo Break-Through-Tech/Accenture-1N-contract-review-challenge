@@ -23,7 +23,7 @@ Two cutoff strategies were compared. The nearest-thirds method exhaustively test
 
 Because scores have only five discrete values, the closest available split is not equal thirds: moving the 3-score group would make the overall sizes less balanced. The distribution-based and score-meaning methods select the same boundaries, so the semantic bands are retained: they are straightforward to explain and preserve the score scale's meaning.
 
-Applied unchanged as descriptive checks, those cutoffs put tune (66 contracts) at 108 / 55 / 104 clauses (40.4% / 20.6% / 39.0%) and validation (82 contracts) at 131 / 66 / 121 (41.2% / 20.8% / 38.1%). In train, the three buckets include 9, 11, and 10 of the 13 scored categories; in tune, 8, 11, and 9; in validation, 7, 10, and 9. These are distribution and category-coverage checks only. CUAD has no legal-risk labels, so this comparison cannot establish legal accuracy or correctness.
+Applied unchanged as descriptive checks, those cutoffs put tune (66 contracts) at 108 / 55 / 104 clauses (40.4% / 20.6% / 39.0%) and validation (82 contracts) at 132 / 65 / 121 (41.5% / 20.4% / 38.1%). In train, the three buckets include 9, 11, and 10 of the 13 scored categories; in tune, 8, 11, and 9; in validation, 7, 10, and 9. These are distribution and category-coverage checks only. CUAD has no legal-risk labels, so this comparison cannot establish legal accuracy or correctness.
 
 ## Gold clause examples
 
