@@ -52,21 +52,34 @@ High confidence, 103 Medium and 90 Low.
 
 Compared with the hand scores on 76 gold clauses (#36, #37, `results/rule_validation/README.md`):
 
-| | Spearman (scores) | Cohen's kappa (buckets) | Exact bucket match |
-|---|---|---|---|
-| Annotator vs annotator (ceiling) | 0.87 | 0.37 | 58% |
-| **Rules vs consensus** | **0.27** (95% CI 0.04–0.47) | **0.12** | **41%** |
+| | Spearman (scores) | Weighted kappa (1–5 scores) | Cohen's kappa (buckets) | Exact bucket match |
+|---|---|---|---|---|
+| Annotator vs annotator (ceiling) | 0.87 | 0.74 | 0.37 | 58% |
+| **Rules vs consensus** | **0.27** (95% CI 0.03–0.52) | **0.28** (0.06–0.49) | 0.12 | 41% |
+
+Intervals resample whole contracts, since the 76 clauses come from 49 contracts.
 
 **The rules agree only weakly with the hand scores, and they over-rate.** They call 33 of the 76 clauses
 High, while the annotators call 16 High. Most of the gap comes from four categories the annotators rate
 well below their table weight: Uncapped Liability, Renewal Term, IP Ownership Assignment and Exclusivity.
-Moving the Medium/High cutoffs by ±10–20% changes little. On clauses the model finds, scoring from the
-model's evidence agrees as well as scoring from the gold spans, so the weakness is in the rules, not the
-classifier.
 
-**Caveat:** where the three #36 annotation files came from wasn't verified, and their scores closely
-track an AI-written reference file (`data/annotations/README.md`). Until that's confirmed, these numbers
-show agreement with those files, not proven human judgment.
+**Why:** the category weight sets most scores (41 of 76 clauses end exactly at it), and the weights score
+how bad a category *can* be, while the annotators scored the clause in front of them. On **train**, 89% of
+Uncapped Liability gold clauses contain exception or carve-out wording, many of them ordinary carve-outs
+from a liability cap, yet the rules give 56 of 57 a 5. A recalibration therefore has to start by defining
+what is scored and for which party (`docs/rule_recalibration_plan.md`).
+
+**What doesn't help:**
+- Scoring by the weight alone, with no text signals, gives Spearman 0.33. The 95% interval for the
+  difference with the full rules is −0.10 to 0.21, so the two can't be told apart.
+- Moving the Medium/High cutoffs by ±10–20% changes little.
+- On clauses the model finds, scoring from the model's evidence agrees as well as scoring from the gold
+  spans, so the weakness is in the rules, not the classifier.
+
+**Caveat:** where the three #36 annotation files came from wasn't verified. Their scores closely track an
+AI-written reference file (`data/annotations/README.md`), and they rank clauses almost identically while
+sitting at different levels, so treat them as an unverified, possibly LLM-assisted reference. Until that's
+confirmed, these numbers show agreement with those files, not proven human judgment.
 
 ### 4. End-to-end run on all 82 validation contracts
 

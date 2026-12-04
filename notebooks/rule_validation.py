@@ -45,6 +45,17 @@ N_BOOTSTRAP = 2000
 SEED = 0
 
 
+# Every variant of the rules or cutoffs ever scored against this validation reference, reported together so the
+# best one isn't cherry-picked. None of them was adopted because of its validation score.
+VARIANTS_SCORED = [
+    "rules as committed (#33/#34), gold spans",
+    "rules on model evidence (#32), with fallback sentences scored (before) and not scored (after)",
+    "Medium/High cutoffs moved by -20%, -10%, +10%, +20% in all combinations (sensitivity.csv)",
+    "weight only, no text signals (post-hoc diagnostic)",
+    "rules before and after the 'shall not be deemed a penalty' fix (idea from #36's note on validation clause R14)",
+]
+
+
 def bucket_from(score: float, medium_from: float, high_from: float) -> str:
     """Bucket with continuous cutoffs (score >= high_from is High), so cutoffs can move by a percentage."""
     assert medium_from < high_from, "medium_from must be below high_from"
@@ -65,6 +76,51 @@ def bootstrap_interval(fn, n: int, reps: int = N_BOOTSTRAP, seed: int = SEED) ->
     values = [fn(rng.integers(0, n, n)) for _ in range(reps)]
     values = [v for v in values if not np.isnan(v)]
     return float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))
+
+
+def cluster_bootstrap_interval(fn, groups: pd.Series, reps: int = N_BOOTSTRAP, seed: int = SEED) -> tuple[float, float]:
+    """95% percentile interval of ``fn(positions)`` resampling whole contracts (``groups``), not single clauses.
+
+    Clauses from the same contract aren't independent, so resampling clauses gives intervals that are too narrow.
+    """
+    rng = np.random.default_rng(seed)
+    labels = groups.to_numpy()
+    members = {g: np.flatnonzero(labels == g) for g in pd.unique(labels)}
+    keys = list(members)
+    values = []
+    for _ in range(reps):
+        idx = np.concatenate([members[keys[i]] for i in rng.integers(0, len(keys), len(keys))])
+        values.append(fn(idx))
+    values = [v for v in values if not np.isnan(v)]
+    return float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))
+
+
+def weighted_kappa(a, b) -> float:
+    """Quadratic-weighted Cohen's kappa on whole 1-5 scores: near misses count as partial agreement.
+
+    Same value as sklearn's ``cohen_kappa_score(weights="quadratic")`` (tested), but fast enough to bootstrap.
+    """
+    a = np.asarray(a, float).round().astype(int) - R.MIN_SCORE
+    b = np.asarray(b, float).round().astype(int) - R.MIN_SCORE
+    k = R.MAX_SCORE - R.MIN_SCORE + 1
+    observed = np.zeros((k, k))
+    np.add.at(observed, (a, b), 1)
+    expected = np.outer(observed.sum(1), observed.sum(0)) / observed.sum()
+    weights = (np.subtract.outer(np.arange(k), np.arange(k)) ** 2) / (k - 1) ** 2
+    denominator = (weights * expected).sum()
+    return float(1 - (weights * observed).sum() / denominator) if denominator else float("nan")
+
+
+def category_share(scores: pd.Series, categories: pd.Series) -> dict:
+    """How much of the score variance is between categories: eta-squared and the bias-corrected epsilon-squared.
+
+    With 13 categories and ~76 clauses, eta-squared is inflated (about 0.16 expected by chance alone).
+    """
+    k, n = categories.nunique(), len(scores)
+    total = float(((scores - scores.mean()) ** 2).sum())
+    between = float(((scores.groupby(categories).transform("mean") - scores.mean()) ** 2).sum())
+    within_ms = (total - between) / (n - k)
+    return {"eta_squared": between / total, "epsilon_squared": (between - (k - 1) * within_ms) / total}
 
 
 def load_reference(annotation_dir: Path = V.ANNOTATION_DIR):
@@ -110,8 +166,11 @@ def human_level(scores: pd.DataFrame, buckets: pd.DataFrame) -> dict:
     """Mean agreement over annotator pairs: the ceiling the rules are compared against."""
     pairs = V.pairwise_agreement(scores, buckets)
     gaps = [float((scores[a] - scores[b]).abs().mean()) for a, b in zip(pairs["annotator_a"], pairs["annotator_b"])]
+    wk = [weighted_kappa(scores[a], scores[b]) for a, b in zip(pairs["annotator_a"], pairs["annotator_b"])]
     return {"spearman": float(pairs["spearman_score"].mean()), "cohen_kappa": float(pairs["cohen_kappa_bucket"].mean()),
-            "exact_bucket_match": float(pairs["exact_bucket_match"].mean()), "mean_abs_score_gap": float(np.mean(gaps))}
+            "exact_bucket_match": float(pairs["exact_bucket_match"].mean()), "mean_abs_score_gap": float(np.mean(gaps)),
+            "weighted_kappa_scores": float(np.mean(wk)),
+            "mean_score_by_annotator": {a: float(scores[a].mean()) for a in scores.columns}}
 
 
 def rules_vs_annotators(rule_scores: pd.Series, rule_buckets: pd.Series, scores, buckets) -> dict:
@@ -143,7 +202,7 @@ def sensitivity(rule_scores: pd.Series, consensus: pd.DataFrame, scores, buckets
     return pd.DataFrame(rows)
 
 
-def run(annotation_dir: Path, predictions_path: Path, output_dir: Path) -> dict:
+def run(annotation_dir: Path, predictions_path: Path, output_dir: Path, reps: int = N_BOOTSTRAP) -> dict:
     sample, scores, buckets, consensus = load_reference(annotation_dir)
     consensus = consensus.loc[sample.index]
     rule = gold_rule_scores(sample)
@@ -152,9 +211,29 @@ def run(annotation_dir: Path, predictions_path: Path, output_dir: Path) -> dict:
     n = len(sample)
 
     gold = agreement(rule, rule_bucket, cons_score, cons_bucket)
+    gold["weighted_kappa_scores"] = weighted_kappa(rule, cons_score)
+    contracts = sample["contract_id"]
     ci = {
-        "spearman": bootstrap_interval(lambda i: V.spearman(rule.iloc[i], cons_score.iloc[i]), n),
-        "cohen_kappa": bootstrap_interval(lambda i: V.cohen_kappa(rule_bucket.iloc[i], cons_bucket.iloc[i]), n),
+        "spearman": bootstrap_interval(lambda i: V.spearman(rule.iloc[i], cons_score.iloc[i]), n, reps),
+        "cohen_kappa": bootstrap_interval(lambda i: V.cohen_kappa(rule_bucket.iloc[i], cons_bucket.iloc[i]), n, reps),
+    }
+    ci_contracts = {
+        "spearman": cluster_bootstrap_interval(lambda i: V.spearman(rule.iloc[i], cons_score.iloc[i]), contracts, reps),
+        "cohen_kappa": cluster_bootstrap_interval(
+            lambda i: V.cohen_kappa(rule_bucket.iloc[i], cons_bucket.iloc[i]), contracts, reps),
+        "weighted_kappa_scores": cluster_bootstrap_interval(
+            lambda i: weighted_kappa(rule.iloc[i], cons_score.iloc[i]), contracts, reps),
+    }
+    # Post-hoc diagnostic only (nothing was changed because of it): the category weight alone, no text signals.
+    weight_only = sample["category"].map(lambda c: float(R.RULES[c]["weight"]))
+    weight_only_diag = {
+        "spearman_weight_only": V.spearman(weight_only, cons_score),
+        "spearman_full_rules": gold["spearman"],
+        "difference_95ci_contract_bootstrap": cluster_bootstrap_interval(
+            lambda i: V.spearman(weight_only.iloc[i], cons_score.iloc[i]) - V.spearman(rule.iloc[i], cons_score.iloc[i]),
+            contracts, reps),
+        "clauses_at_their_weight": int((rule == weight_only).sum()),
+        "consensus_variance_between_categories": category_share(cons_score, sample["category"]),
     }
     confusion = pd.crosstab(rule_bucket.rename("rule_bucket"), cons_bucket.rename("consensus_bucket"))
     confusion = confusion.reindex(index=BUCKETS, columns=BUCKETS).fillna(0).astype(int)
@@ -189,6 +268,9 @@ def run(annotation_dir: Path, predictions_path: Path, output_dir: Path) -> dict:
         "rules_vs_each_annotator_mean": rules_vs_annotators(rule, rule_bucket, scores, buckets),
         "rules_vs_consensus_gold": gold,
         "rules_vs_consensus_gold_95ci": ci,
+        "rules_vs_consensus_gold_95ci_contract_bootstrap": ci_contracts,
+        "weight_only_diagnostic": weight_only_diag,
+        "variants_scored_on_validation": VARIANTS_SCORED,
         "bucket_counts": {"rules": rule_bucket.value_counts().reindex(BUCKETS).fillna(0).astype(int).to_dict(),
                           "consensus": cons_bucket.value_counts().reindex(BUCKETS).fillna(0).astype(int).to_dict()},
         "model": {
