@@ -6,6 +6,7 @@ Stages, each imported from the module that owns it (nothing re-implemented):
              -> predict (#31)                       ModernBERT ensemble_top2 probabilities, tuned cutoffs
              -> evidence_span_extraction (#32)      evidence sentences inside each flagged chunk
              -> risk_rules (#33, #34)               clause scores, reasons, buckets, "Not found" flags
+                via clause_confidence               confidence per clause; fallback sentences not scored
              -> contract_scoring (#39)              risk points, review priority, Markdown report
 
 Loud checks between stages: no chunk over 768 model tokens, all 41 categories scored with probabilities in
@@ -43,6 +44,7 @@ import pandas as pd
 
 import contract_scoring as C
 import risk_rules as R
+from clause_confidence import score_with_confidence
 from cuad_cleaning import clean_text_with_map
 from evidence_span_extraction import extract_evidence, load_ensemble_probs, merge_overlapping_hits
 
@@ -156,14 +158,12 @@ def run_contract(raw_text: str, contract_id: str, mode: str = "saved", **predict
         pred = live_probabilities(raw_text, contract_id, chunks, **predict_kwargs)
     check_probabilities(pred, chunks)
     evidence = find_evidence(pred, chunks, clean_text)
-    clause_scores, contract_flags = R.score_contracts(
-        evidence[["contract_id", "category", "evidence_text", "prob"]], [contract_id])
+    clause_scores, contract_flags = score_with_confidence(evidence, [contract_id])
     table = C.triage(clause_scores, contract_flags)
     row = table.set_index("contract_id").loc[contract_id]
     source = ("saved ModernBERT ensemble_top2 probabilities" if mode == "saved"
               else "ModernBERT ensemble_top2, run live") + " with regex evidence sentences"
-    guessed = C.guessed_categories(evidence).get(contract_id, frozenset())
-    report = C.render_report(contract_id, row, clause_scores, set(evidence["category"]), source, guessed)
+    report = C.render_report(contract_id, row, clause_scores, set(evidence["category"]), source)
     return {"chunks": chunks, "pred": pred, "evidence": evidence, "clause_scores": clause_scores,
             "contract": table, "report": report}
 
@@ -238,11 +238,10 @@ def run_validation(out_dir: Path) -> pd.DataFrame:
         contract_table.to_csv(out_dir / "contract_queue.csv", index=False)
         top = contract_table.iloc[0]
         sample = results[top["contract_id"]]
-        guessed = C.guessed_categories(sample["evidence"]).get(top["contract_id"], frozenset())
         sample["report"] = C.render_report(top["contract_id"], top, sample["clause_scores"],
                                            set(sample["evidence"]["category"]),
                                            "saved ModernBERT ensemble_top2 probabilities with regex evidence sentences",
-                                           guessed, n_contracts=len(contract_table))
+                                           n_contracts=len(contract_table))
         save_outputs(sample, out_dir / "sample" / safe_name(top["contract_id"]))
         if len(contract_table) == 82:
             from scipy.stats import spearmanr

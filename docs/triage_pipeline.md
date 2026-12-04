@@ -100,5 +100,5 @@ use current torch and transformers.
 - Live mode hasn't been run here with the real weights, which weren't available. The saved-mode check
   covers everything after the model, and `predict_check.py` (#31) already checked that the weights
   reproduce the saved probabilities.
-- Evidence is sentence-level and can be a fallback sentence. The report marks those (see
-  `docs/contract_scoring.md`).
+- Evidence is sentence-level. A clause whose only evidence is #32's fallback sentence is "unconfirmed": it
+  isn't scored from that sentence or shown, and its confidence is lower (see `docs/contract_scoring.md`).

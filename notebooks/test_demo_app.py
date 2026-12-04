@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import contract_scoring as C
 import demo_data as D
 import risk_rules as R
 
@@ -66,9 +67,27 @@ class RealData(unittest.TestCase):
         self.assertEqual(sorted(self.queue["contract_id"]), sorted(ids))
         self.assertEqual(self.queue["rank"].tolist(), list(range(1, len(ids) + 1)))
 
-    def test_queue_order(self):
-        keys = list(zip(-self.queue["max_score"], -self.queue["n_high_clauses"], -self.queue["n_risk_clauses"]))
+    def test_queue_follows_contract_triage(self):
+        order = {p: i for i, p in enumerate(C.PRIORITIES)}
+        keys = list(zip(self.queue["priority"].map(order), -self.queue["risk_points"]))
         self.assertEqual(keys, sorted(keys))
+        expected = C.triage(self.clause_scores, self.flags)
+        self.assertEqual(self.queue["contract_id"].tolist(), expected["contract_id"].tolist())
+
+    def test_every_clause_has_a_confidence_and_unconfirmed_ones_hide_the_fallback(self):
+        self.assertTrue(self.clause_scores["confidence"].between(0, 1).all())
+        unconfirmed = self.clause_scores[~self.clause_scores["confirmed"]]
+        self.assertTrue(len(unconfirmed))
+        self.assertTrue((unconfirmed["evidence_text"] == "").all())
+        self.assertTrue(unconfirmed["reasons"].str.contains("no wording|no cap wording").all())
+
+    def test_other_clauses_show_no_fallback_sentence(self):
+        fallback = set(self.pred.loc[self.pred["method"] == D.FALLBACK_METHOD, "evidence_text"])
+        for cid in self.queue["contract_id"][:10]:
+            info = D.other_clauses(self.pred[self.pred["contract_id"] == cid])
+            self.assertFalse(set(info["evidence"]) & (fallback - set(self.pred.loc[
+                self.pred["method"] != D.FALLBACK_METHOD, "evidence_text"])), cid)
+            self.assertTrue(info["confidence"].between(0, 1).all())
 
     def test_scores_in_range(self):
         scored = self.clause_scores[self.clause_scores["weight"] > 0]

@@ -66,6 +66,8 @@ def _scored(clause_scores: pd.DataFrame) -> pd.DataFrame:
     """Risk-scored clauses only, with numeric columns even when there are none (an empty frame has no dtypes)."""
     scored = clause_scores.loc[clause_scores["weight"].astype(float) > 0].copy()
     scored["score"] = scored["score"].astype(float)
+    # Share of a clause's points that counts (clause_confidence: unconfirmed clauses may count less). 1 = all.
+    scored["points_weight"] = scored["points_weight"].astype(float) if "points_weight" in scored else 1.0
     return scored
 
 
@@ -74,9 +76,11 @@ def method_scores(clause_scores: pd.DataFrame, contract_ids) -> pd.DataFrame:
     scored = _scored(clause_scores)
     out = pd.DataFrame(index=pd.Index(sorted(set(contract_ids)), name="contract_id"))
     by_contract = scored.groupby("contract_id")
-    out["risk_points"] = scored.assign(p=scored["score"].map(clause_points)).groupby("contract_id")["p"].sum()
+    points = scored["score"].map(clause_points) * scored["points_weight"]
+    out["risk_points"] = scored.assign(p=points).groupby("contract_id")["p"].sum()
     out["max_score"] = by_contract["score"].max()
-    out["n_high"] = scored.loc[scored["score"] > R.MEDIUM_MAX_SCORE].groupby("contract_id").size()
+    counted = scored["points_weight"] > 0
+    out["n_high"] = scored.loc[counted & (scored["score"] > R.MEDIUM_MAX_SCORE)].groupby("contract_id").size()
     out["n_risk_clauses"] = by_contract.size()
     return out.fillna(0)
 
@@ -116,7 +120,7 @@ def triage(clause_scores: pd.DataFrame, contract_flags: pd.DataFrame) -> pd.Data
     out["risk_points"] = m["risk_points"]
     out["n_high"] = m["n_high"].astype(int)
     scored = _scored(clause_scores)
-    medium = (scored["score"] > R.LOW_MAX_SCORE) & (scored["score"] <= R.MEDIUM_MAX_SCORE)
+    medium = (scored["points_weight"] > 0) & (scored["score"] > R.LOW_MAX_SCORE) & (scored["score"] <= R.MEDIUM_MAX_SCORE)
     out["n_medium"] = scored.loc[medium].groupby("contract_id").size().reindex(out.index).fillna(0).astype(int)
     out["n_risk_clauses"] = m["n_risk_clauses"].astype(int)
     out["max_score"] = m["max_score"]
@@ -180,14 +184,41 @@ def _md(text: str) -> str:
     return re.sub(r"([|*_`\[\]<>#])", r"\\\1", str(text))
 
 
+def _has_prob(c) -> bool:
+    return getattr(c, "prob", None) is not None and not pd.isna(c.prob)
+
+
+def _unconfirmed(c) -> bool:
+    return not getattr(c, "confirmed", True)
+
+
+def _why(reasons: str) -> list[str]:
+    """The reasons after the base-weight line, minus the rules' low-probability note (Confidence covers it)."""
+    return [r for r in reasons.split(" | ")[1:] if not r.startswith("Model confidence is low")]
+
+
+def _confidence_cell(c) -> str:
+    if not _has_prob(c):
+        return "—"
+    if hasattr(c, "confidence"):
+        return f"{c.confidence_label} ({c.confidence:.0%})<br>model {c.prob:.2f}"
+    return f"model {c.prob:.2f}"
+
+
+def _evidence_cell(c) -> str:
+    if _unconfirmed(c):
+        return "None found: read the flagged passage."
+    return _md(_snippet(c.evidence_text))
+
+
 def render_report(contract_id: str, contract: pd.Series, clause_scores: pd.DataFrame,
-                  found_categories, source: str, guessed_evidence=frozenset(), n_contracts: int | None = None) -> str:
+                  found_categories, source: str, n_contracts: int | None = None) -> str:
     """Markdown report for one contract: score, priority, flagged clauses, liability cap, missing protections.
 
     ``contract`` is the contract's row from ``triage``. ``found_categories`` is every category found in the
     contract, including ones that aren't risk-scored. ``source`` says where the clauses came from.
-    ``guessed_evidence`` holds the categories whose evidence is only a fallback sentence (no category
-    keywords matched, #32), which the report marks so nobody mistakes it for the clause itself.
+    Clause tables from ``clause_confidence.score_with_confidence`` add a Confidence column, and clauses they mark
+    unconfirmed (only #32's fallback sentence, which is never scored) show no evidence.
     ``n_contracts``: size of the queue the contract was ranked in; the rank is shown only when it's given.
     """
     mine = clause_scores[clause_scores["contract_id"] == contract_id]
@@ -201,6 +232,8 @@ def render_report(contract_id: str, contract: pd.Series, clause_scores: pd.DataF
         f"- **Risk points: {contract['risk_points']:g}** from {_plural(contract['n_risk_clauses'], 'risk clause type')} "
         f"found ({contract['n_high']} High, {contract['n_medium']} Medium).",
         f"- Clauses from: {source}.",
+        "- Confidence = how often a clause like this (confirmed by its wording or not, model probability above "
+        "or below 0.5) was really in the contract, on the tune contracts. Unconfirmed clauses show no evidence.",
         "",
         "## Flagged clauses",
         "",
@@ -208,23 +241,19 @@ def render_report(contract_id: str, contract: pd.Series, clause_scores: pd.DataF
     if scored.empty:
         lines.append("No risk-scored clause types were found.")
     else:
-        lines += ["| Category | Bucket | Score | Why | Evidence |", "|---|---|---|---|---|"]
+        lines += ["| Category | Bucket | Score | Confidence | Why | Evidence |", "|---|---|---|---|---|---|"]
         for c in scored.itertuples(index=False):
-            reasons = c.reasons.split(" | ")
-            why = "<br>".join(_md(r) for r in reasons[1:]) or "Base weight only."
-            if c.category in guessed_evidence:
-                why += ("<br>**Evidence is a best guess:** no wording typical of this clause was found in the "
-                        "flagged passage, so read the contract there.")
-            if c.prob is not None and not pd.isna(c.prob) and "confidence is low" not in c.reasons:
-                why += f"<br>Model probability {c.prob:.2f}."
-            lines.append(f"| {_md(c.category)} | {R.risk_bucket(c.score)} | {c.score:g} | {why} | "
-                         f"{_md(_snippet(c.evidence_text))} |")
+            why = "<br>".join(_md(r) for r in _why(c.reasons)) or "Base weight only."
+            lines.append(f"| {_md(c.category)} | {R.risk_bucket(c.score)} | {c.score:g} | {_confidence_cell(c)} | "
+                         f"{why} | {_evidence_cell(c)} |")
     lines += ["", "## Liability cap", ""]
     if cap.empty:
         lines.append("No Cap On Liability clause found (see Missing protections).")
     for c in cap.itertuples(index=False):
-        lines += [f"- {_md(r)}" for r in c.reasons.split(" | ")[1:]]
-        lines.append(f"- Evidence: {_md(_snippet(c.evidence_text))}")
+        lines += [f"- {_md(r)}" for r in _why(c.reasons)]
+        if _has_prob(c):
+            lines.append(f"- Confidence: {_confidence_cell(c).replace('<br>', ', ')}")
+        lines.append(f"- Evidence: {_evidence_cell(c)}")
     lines += ["", "## Missing protections", ""]
     lines += [f"- {_md(x)}" for x in _flag_list(contract["not_found_flags"])] or ["- None."]
     other = sorted(set(found_categories) - set(R.RULES) - {R.CAP})
@@ -245,17 +274,6 @@ def gold_clause_scores(split_files) -> tuple[pd.DataFrame, pd.DataFrame, list[st
     spans = load_gold_spans(CUAD_JSON, ids).sort_values(["contract_id", "category", "annotation_start"])
     clause_scores, contract_flags = R.score_contracts(spans[["contract_id", "category", "evidence_text"]], ids)
     return clause_scores, contract_flags, ids
-
-
-def guessed_categories(pred: pd.DataFrame) -> dict[str, frozenset]:
-    """Per contract, the categories whose every evidence span is #32's longest-sentence fallback."""
-    from demo_data import FALLBACK_METHOD
-    fallback = pred.groupby(["contract_id", "category"])["method"].apply(lambda m: (m == FALLBACK_METHOD).all())
-    out: dict[str, set] = {}
-    for (cid, category), only_fallback in fallback.items():
-        if only_fallback:
-            out.setdefault(cid, set()).add(category)
-    return {cid: frozenset(c) for cid, c in out.items()}
 
 
 def pick_sample_contracts(table: pd.DataFrame) -> list[str]:
@@ -293,15 +311,14 @@ def main() -> None:
     val_ids = read_ids(VAL_IDS)
     pred = load_predictions(PREDICTIONS)
     assert set(pred["contract_id"]) <= set(val_ids), "predictions include non-validation contracts"
-    v_clauses, v_flags = R.score_contracts(pred[["contract_id", "category", "evidence_text", "prob"]], val_ids)
+    from clause_confidence import score_with_confidence
+    v_clauses, v_flags = score_with_confidence(pred, val_ids)
     v_table = triage(v_clauses, v_flags)
     found = pred.groupby("contract_id")["category"].apply(set).to_dict()
-    guessed = guessed_categories(pred)
     source = "ModernBERT ensemble_top2 predictions with regex evidence sentences (saved, issue #32)"
     for cid in pick_sample_contracts(v_table):
         row = v_table.set_index("contract_id").loc[cid].copy()
-        report = render_report(cid, row, v_clauses, found.get(cid, set()), source, guessed.get(cid, frozenset()),
-                               n_contracts=len(v_table))
+        report = render_report(cid, row, v_clauses, found.get(cid, set()), source, n_contracts=len(v_table))
         name = re.sub(r"[^A-Za-z0-9]+", "_", cid)[:80].strip("_")
         path = out / "sample_reports" / f"{row['priority'].lower().replace(' ', '_')}__{name}.md"
         path.write_text(report, encoding="utf-8")

@@ -77,6 +77,8 @@ class LiveModeTests(unittest.TestCase):
         self.assertEqual((audit["score"], audit["risk_bucket"]), (4.0, "High"))
         self.assertIn(R.FLAG_NO_CAP, result["report"])
         self.assertIn("run live", result["report"])
+        self.assertTrue(audit["confirmed"])                       # "audit" is a category cue, so it's confirmed
+        self.assertEqual(audit["confidence_label"], "High")
 
     def test_contract_with_no_positive_predictions(self):
         def nothing(raw_text, **kw):

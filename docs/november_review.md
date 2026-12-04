@@ -38,8 +38,14 @@ Competitive Restriction Exception still score F1 0 at a 0.5 cutoff (`results/REA
 
 #32's sentence picker covers 42% of the gold answer spans, and 32% of its evidence rows overlap a gold
 span. For 36% of rows no wording typical of the category was found, so it falls back to the longest
-sentence in the chunk (`results/evidence_span_extraction/regex/summary.json`). The reports mark those
-rows as "best guess".
+sentence in the chunk (`results/evidence_span_extraction/regex/summary.json`).
+
+That fallback is a warning sign. On tune, a category was really in the contract for 97% of the clauses
+where wording was found, but only 62% of those with fallback evidence only. Such clauses are now
+**unconfirmed**: the fallback sentence is neither scored nor shown. Every clause in the report carries a
+**confidence** measured on tune: High (98%), Medium (79–86%) or Low (43%), from whether wording was found
+and the model probability (`docs/contract_scoring.md`). On validation, 191 of the 384 clause rows are
+High confidence, 103 Medium and 90 Low.
 
 ### 3. Scoring risk (rules vs the team validation set)
 
@@ -68,12 +74,14 @@ show agreement with those files, not proven human judgment.
 - **All 82 contracts ran cleanly.** They range from about 1,000 to 233,000 characters (1 to 104 chunks)
   and took 0.3–8 s each without a GPU. The largest chunk is 752 model tokens, within the 768 limit.
 - **All 82 match #32's saved predictions row for row**, so the pipeline reproduces the evidence stage exactly.
-- **Priorities:** 14 Review first, 65 Normal, 3 Low. 38 contracts get "No limitation of liability found —
+- **Priorities:** 16 Review first, 63 Normal, 3 Low. 38 contracts get "No limitation of liability found —
   check" and 13 get "Renewal found but no notice period".
 - **Effect of classifier errors on the queue.** Running the same triage on the gold spans of the same
-  contracts gives risk points that correlate 0.78 (Spearman) with the model-based ones. 72 of 82
+  contracts gives risk points that correlate 0.78 (Spearman) with the model-based ones. 70 of 82
   contracts get the same priority, and the model puts 13 of the 17 gold Review-first contracts in Review
-  first, with 1 extra (`gold_vs_model_contracts.csv`).
+  first, with 3 extra (`gold_vs_model_contracts.csv`). Before unconfirmed clauses stopped being scored
+  from their fallback sentence, it was 72 of 82 with 1 extra. The choice was made on tune, where the two
+  were about even (`docs/contract_scoring.md`), and isn't changed on the strength of validation.
 
 **Failures found and fixed while doing this:**
 
@@ -114,7 +122,8 @@ The top-ranked validation contract's report, with its clause table and evidence,
   positives). Of the ensemble's 684 validation false positives, 261 are confusions between related
   categories, 63 of them from Affiliate License-Licensor on licensing chunks
   (`results/improvement_experiments/README.md`).
-- **Sentence-level evidence.** 36% of evidence rows are fallback sentences, and a heading-only cap
+- **Sentence-level evidence.** 36% of evidence rows are fallback sentences. Those clauses are scored at
+  their base weight only, and the report doesn't point to where in the contract to look. A heading-only cap
   sentence makes the rules say "no amount found".
 - **Contracts without a liability cap rank low.** They have fewer risky clause types overall. The
   "Not found" flag keeps them out of Low, but doesn't raise them (`docs/contract_scoring.md`).
