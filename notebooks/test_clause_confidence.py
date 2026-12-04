@@ -97,10 +97,10 @@ class ReportTests(unittest.TestCase):
         row = C.triage(clauses, flags).set_index("contract_id").loc["r"]
         text = C.render_report("r", row, clauses, set(ev["category"]), "test")
         self.assertIn("| Category | Bucket | Score | Confidence | Why | Evidence |", text)
-        self.assertIn("Low (43%)<br>model 0.30", text)
+        self.assertIn("Low (42%)<br>model 0.30", text)
         self.assertIn("None found: read the flagged passage.", text)
         self.assertNotIn("at any time", text)
-        self.assertIn("- Confidence: High (98%), model 0.95", text)
+        self.assertIn("- Confidence: High (97%), model 0.95", text)
 
 
 if __name__ == "__main__":

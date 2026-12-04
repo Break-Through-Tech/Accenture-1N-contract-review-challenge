@@ -36,14 +36,15 @@ Competitive Restriction Exception still score F1 0 at a 0.5 cutoff (`results/REA
 
 ### 2. Finding the evidence
 
-#32's sentence picker covers 42% of the gold answer spans, and 32% of its evidence rows overlap a gold
-span. For 36% of rows no wording typical of the category was found, so it falls back to the longest
-sentence in the chunk (`results/evidence_span_extraction/regex/summary.json`).
+#32's sentence picker covers 51% of the gold answer spans, and 33% of its evidence rows overlap a gold
+span. For 28% of rows no wording typical of the category was found, so it falls back to the longest
+sentence in the chunk (`results/evidence_span_extraction/regex/summary.json`). Generic date and
+company-name cues raised coverage from 42% (`results/README.md`).
 
-That fallback is a warning sign. On tune, a category was really in the contract for 97% of the clauses
-where wording was found, but only 62% of those with fallback evidence only. Such clauses are now
+That fallback is a warning sign. On tune, a category was really in the contract for 96% of the clauses
+where wording was found, but only 56% of those with fallback evidence only. Such clauses are now
 **unconfirmed**: the fallback sentence is neither scored nor shown. Every clause in the report carries a
-**confidence** measured on tune: High (98%), Medium (79–86%) or Low (43%), from whether wording was found
+**confidence** measured on tune: High (97%), Medium (81–85%) or Low (42%), from whether wording was found
 and the model probability (`docs/contract_scoring.md`). On validation, 191 of the 384 clause rows are
 High confidence, 103 Medium and 90 Low.
 
@@ -122,7 +123,7 @@ The top-ranked validation contract's report, with its clause table and evidence,
   positives). Of the ensemble's 684 validation false positives, 261 are confusions between related
   categories, 63 of them from Affiliate License-Licensor on licensing chunks
   (`results/improvement_experiments/README.md`).
-- **Sentence-level evidence.** 36% of evidence rows are fallback sentences. Those clauses are scored at
+- **Sentence-level evidence.** 28% of evidence rows are fallback sentences. Those clauses are scored at
   their base weight only, and the report doesn't point to where in the contract to look. A heading-only cap
   sentence makes the rules say "no amount found".
 - **Contracts without a liability cap rank low.** They have fewer risky clause types overall. The

@@ -269,7 +269,7 @@ rule-based risk score, bucket and confidence, with reasons → review priority**
 | Evidence | Regex cues pick sentences inside each flagged passage | `notebooks/evidence_span_extraction.py` |
 | Risk score | 13 scored clause types, base weight 1–5 adjusted ±2 by text signals, every point explained | `notebooks/risk_rules.py`, `docs/risk_factors.md` |
 | Risk bucket | High = 4–5, Medium = 3, Low = 1–2, set from the score distribution on training contracts | `docs/risk_bucket_thresholds.md` |
-| Confidence | How often a clause like this was really in the contract on tune: 98% when its wording was found and the model probability ≥ 0.5, down to 43% when no wording was found and the probability < 0.5. Clauses without wording are unconfirmed: no evidence shown, base-weight score | `notebooks/clause_confidence.py`, `docs/contract_scoring.md` |
+| Confidence | How often a clause like this was really in the contract on tune: 97% when its wording was found and the model probability ≥ 0.5, down to 42% when no wording was found and the probability < 0.5. Clauses without wording are unconfirmed: no evidence shown, base-weight score | `notebooks/clause_confidence.py`, `docs/contract_scoring.md` |
 | Review priority | Risk points (score above Low, summed): Review first at 8+, Low at ≤ 1 with no High clause and nothing to check | `notebooks/contract_scoring.py`, `docs/contract_scoring.md` |
 
 #### How good is it? (82 validation contracts)
@@ -279,7 +279,7 @@ rule-based risk score, bucket and confidence, with reasons → review priority**
 | **ModernBERT ensemble (this demo)** | **0.559** | **0.664** | **0.593** |
 
 Per-category cutoffs picked on tune for both models (`results/error_analysis/experiment_log.csv`).
-The evidence sentences touch 42% of the expert-labelled spans, and 32% of them overlap one
+The evidence sentences touch 51% of the expert-labelled spans, and 33% of them overlap one
 (`results/evidence_span_extraction/regex/summary.json`).
 
 #### Limitations

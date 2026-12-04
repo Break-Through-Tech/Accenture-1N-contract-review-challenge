@@ -88,7 +88,7 @@ measured and chosen on the 66 tune contracts.
 
 When #32 finds no wording typical of a flagged category in the chunk, it falls back to the chunk's longest
 sentence. On tune that sentence overlapped the real clause only 13% of the time, and these flags are often
-wrong: the category was really in the contract for 62% of them, against 97% when wording was found. The
+wrong: the category was really in the contract for 56% of them, against 96% when wording was found. The
 rules used to score that sentence anyway, so unrelated text could move a clause's score.
 
 A clause with only fallback evidence is now **unconfirmed**. Its fallback sentence is neither scored nor
@@ -101,10 +101,10 @@ The groups were fixed before measuring: wording found or not, and model probabil
 
 | Wording found | Model probability | Tune clauses | Really in contract | Label |
 |---|---|---|---|---|
-| yes | ≥ 0.5 | 492 | 98% | High |
-| yes | < 0.5 | 39 | 79% | Medium |
-| no | ≥ 0.5 | 181 | 86% | Medium |
-| no | < 0.5 | 221 | 43% | Low |
+| yes | ≥ 0.5 | 560 | 97% | High |
+| yes | < 0.5 | 42 | 81% | Medium |
+| no | ≥ 0.5 | 113 | 85% | Medium |
+| no | < 0.5 | 218 | 42% | Low |
 
 Confidence says whether the clause is *there*. It doesn't say whether the rules scored it right; that is
 #37's question, and the answer there is "only weakly".

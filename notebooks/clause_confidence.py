@@ -3,7 +3,7 @@
 The classifier flags a chunk for a category; #32 then looks in that chunk for wording typical of the category.
 When it finds some, the clause is **confirmed** and that wording is the evidence. When it finds none, #32 falls
 back to the chunk's longest sentence. On tune, that fallback sentence overlapped the real clause only 13% of
-the time, and half of those flags were wrong. A clause whose every evidence row is that fallback is
+the time, and many of those flags were wrong. A clause whose every evidence row is that fallback is
 **unconfirmed**:
 
 - its fallback sentence is never shown and never scored (no rule signals can fire on unrelated text), so its
@@ -43,10 +43,10 @@ PROB_SPLIT = R.LOW_CONFIDENCE                   # 0.5, the rules' existing "conf
 # Share of tune clauses really in the contract, per (confirmed, prob >= PROB_SPLIT). Written by ``main`` to
 # results/clause_confidence/confidence_rates.csv; a test checks the two agree.
 CONFIDENCE_RATES = {
-    (True, True): 484 / 492,     # 0.98 -> High
-    (True, False): 31 / 39,      # 0.79 -> Medium
-    (False, True): 156 / 181,    # 0.86 -> Medium
-    (False, False): 94 / 221,    # 0.43 -> Low
+    (True, True): 544 / 560,     # 0.97 -> High
+    (True, False): 34 / 42,      # 0.81 -> Medium
+    (False, True): 96 / 113,     # 0.85 -> Medium
+    (False, False): 91 / 218,    # 0.42 -> Low
 }
 HIGH_MIN, MEDIUM_MIN = 0.90, 0.60               # confidence label cut-offs on the rate, fixed in advance
 POLICIES = ("score_fallback_text", "base_weight", "confirmed_only", "confidence_weighted")

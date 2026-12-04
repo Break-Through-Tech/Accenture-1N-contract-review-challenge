@@ -1,5 +1,5 @@
 confirmed,prob_high,clauses,really_there,rate,label
-False,False,221,94,0.4253393665158371,Low
-False,True,181,156,0.861878453038674,Medium
-True,False,39,31,0.7948717948717948,Medium
-True,True,492,484,0.983739837398374,High
+False,False,218,91,0.41743119266055045,Low
+False,True,113,96,0.8495575221238938,Medium
+True,False,42,34,0.8095238095238095,Medium
+True,True,560,544,0.9714285714285714,High
