@@ -125,8 +125,10 @@ def category_status(contract_id: str, pred: pd.DataFrame, gold: pd.DataFrame) ->
     return pd.DataFrame(rows, columns=["category", "status", "risk_scored"])
 
 
-def highlight_html(text: str, spans: list[tuple[int, int]], context: int = CONTEXT_CHARS) -> str:
+def highlight_html(text: str, spans: list[tuple[int, int]], context: int = CONTEXT_CHARS, mark: bool = True) -> str:
     """Escaped HTML of the contract text around ``spans`` (start, end), with each span in a <mark>.
+
+    ``mark=False`` shows the same excerpt without highlighting (used for passages that aren't evidence).
 
     Overlapping or nearby spans share one excerpt; gaps between excerpts are shown as an ellipsis.
     """
@@ -155,7 +157,8 @@ def highlight_html(text: str, spans: list[tuple[int, int]], context: int = CONTE
                 continue
             piece.append(esc(text[cursor:start]))
             piece.append(f'<mark style="background-color: rgba(255, 196, 0, 0.45); color: inherit; '
-                         f'padding: 0 2px; border-radius: 3px;">{esc(text[start:end])}</mark>')
+                         f'padding: 0 2px; border-radius: 3px;">{esc(text[start:end])}</mark>' if mark
+                         else esc(text[start:end]))
             cursor = end
         piece.append(esc(text[cursor:hi]))
         piece.append("…" if hi < len(text) else "")
@@ -170,7 +173,7 @@ def load_demo_data():
     assert set(pred["contract_id"]) <= set(ids), "predictions include contracts outside the validation split"
     texts = load_contract_texts(ids)
     check_offsets(pred, texts)
-    clause_scores, contract_flags = CC.score_with_confidence(pred, ids)
+    clause_scores, contract_flags = CC.score_with_confidence(pred, ids, texts=texts)
     clause_scores = add_buckets(clause_scores)
     queue = review_queue(clause_scores, contract_flags)
     gold = load_gold_categories(ids)

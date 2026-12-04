@@ -102,4 +102,5 @@ use current torch and transformers.
   covers everything after the model, and `predict_check.py` (#31) already checked that the weights
   reproduce the saved probabilities.
 - Evidence is sentence-level. A clause whose only evidence is #32's fallback sentence is "unconfirmed": it
-  isn't scored from that sentence or shown, and its confidence is lower (see `docs/contract_scoring.md`).
+  isn't scored from that sentence or shown, its confidence is lower, and the report points to where it was
+  flagged instead (see `docs/contract_scoring.md`).

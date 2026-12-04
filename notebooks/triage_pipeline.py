@@ -158,7 +158,7 @@ def run_contract(raw_text: str, contract_id: str, mode: str = "saved", **predict
         pred = live_probabilities(raw_text, contract_id, chunks, **predict_kwargs)
     check_probabilities(pred, chunks)
     evidence = find_evidence(pred, chunks, clean_text)
-    clause_scores, contract_flags = score_with_confidence(evidence, [contract_id])
+    clause_scores, contract_flags = score_with_confidence(evidence, [contract_id], texts={contract_id: clean_text})
     table = C.triage(clause_scores, contract_flags)
     row = table.set_index("contract_id").loc[contract_id]
     source = ("saved ModernBERT ensemble_top2 probabilities" if mode == "saved"

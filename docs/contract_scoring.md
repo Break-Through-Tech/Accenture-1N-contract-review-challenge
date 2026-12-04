@@ -92,8 +92,12 @@ wrong: the category was really in the contract for 56% of them, against 96% when
 rules used to score that sentence anyway, so unrelated text could move a clause's score.
 
 A clause with only fallback evidence is now **unconfirmed**. Its fallback sentence is neither scored nor
-shown, so its score is the category's base weight, and the report says "None found: read the flagged
-passage."
+shown, so its score is the category's base weight. The report says where to look instead, e.g. "None found:
+read the flagged passage, near “12.5 ASSIGNMENT”, about 63% through the contract". The heading is the last
+heading-like text within about one chunk (4,000 characters) before the flagged passage. It's a pointer, not a
+parse: on a sample of 40 train clauses it found a heading for 28, and a few of those were an earlier section
+or a capitalised word that isn't a heading. On validation, 72% of unconfirmed clauses get a heading; the
+others get the position only.
 
 **Confidence** is the share of tune clauses in the same group that were really in the contract (CUAD gold).
 The groups were fixed before measuring: wording found or not, and model probability at least 0.5 or not

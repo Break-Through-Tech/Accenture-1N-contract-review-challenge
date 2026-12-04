@@ -41,7 +41,8 @@ Only the 82 validation contracts (`data/splits/val_contracts.txt`) are shown. `t
 1. **Review queue tab:** "Out of 82 contracts, these are the ones to open first."
 2. Pick a contract near the top. **Contract report:** priority and risk points, then the 4–5 clauses open
    with their confidence, reasons and the evidence highlighted in context. Clauses marked "unconfirmed" were
-   flagged without any wording typical of them, so they show no evidence.
+   flagged without any wording typical of them, so they show no evidence. They say where they were flagged
+   (nearest heading and position) and show that passage without highlighting.
 3. Turn on **Compare with CUAD expert labels** to show honestly what the model found, missed or flagged by mistake.
 4. **How it works tab:** pipeline, baseline vs. ModernBERT numbers, limitations.
 

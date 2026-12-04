@@ -130,7 +130,8 @@ The top-ranked validation contract's report, with its clause table and evidence,
   categories, 63 of them from Affiliate License-Licensor on licensing chunks
   (`results/improvement_experiments/README.md`).
 - **Sentence-level evidence.** 28% of evidence rows are fallback sentences. Those clauses are scored at
-  their base weight only, and the report doesn't point to where in the contract to look. A heading-only cap
+  their base weight only, and the report points only roughly to where they were flagged (nearest heading and
+  position in the contract). A heading-only cap
   sentence makes the rules say "no amount found".
 - **Contracts without a liability cap rank low.** They have fewer risky clause types overall. The
   "Not found" flag keeps them out of Low, but doesn't raise them (`docs/contract_scoring.md`).

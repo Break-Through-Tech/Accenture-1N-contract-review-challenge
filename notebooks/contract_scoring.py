@@ -207,7 +207,8 @@ def _confidence_cell(c) -> str:
 
 def _evidence_cell(c) -> str:
     if _unconfirmed(c):
-        return "None found: read the flagged passage."
+        where = getattr(c, "look_near", "")
+        return "None found: read the flagged passage" + (f", {_md(where)}." if where else ".")
     return _md(_snippet(c.evidence_text))
 
 
@@ -312,7 +313,8 @@ def main() -> None:
     pred = load_predictions(PREDICTIONS)
     assert set(pred["contract_id"]) <= set(val_ids), "predictions include non-validation contracts"
     from clause_confidence import score_with_confidence
-    v_clauses, v_flags = score_with_confidence(pred, val_ids)
+    from demo_data import load_contract_texts
+    v_clauses, v_flags = score_with_confidence(pred, val_ids, texts=load_contract_texts(val_ids))
     v_table = triage(v_clauses, v_flags)
     found = pred.groupby("contract_id")["category"].apply(set).to_dict()
     source = "ModernBERT ensemble_top2 predictions with regex evidence sentences (saved, issue #32)"
