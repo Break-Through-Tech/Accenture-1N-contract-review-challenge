@@ -154,11 +154,17 @@ tune-selected category thresholds, and interval-overlap metric:
 
 | Sentence selection | Predictions | Predictions overlapping gold | Prediction overlap rate | Gold spans covered | Gold coverage | Fallback predictions |
 |---|---:|---:|---:|---:|---:|---:|
-| Regex: retain every sentence matching a category cue | 2,770 | 898 | 32.42% | 958 / 2,270 | 42.20% | 989 |
-| Scored: retain sentence(s) matching the most distinct category cues | 2,603 | 851 | 32.69% | 916 / 2,270 | 40.35% | 989 |
+| Regex: retain every sentence matching a category cue | 3,111 | 1,031 | 33.14% | 1,164 / 2,270 | 51.28% | 884 |
+| Scored: retain sentence(s) matching the most distinct category cues | 2,745 | 950 | 34.61% | 1,068 / 2,270 | 47.05% | 884 |
 
-Regex retained 42 more gold spans, while cue scoring had a slightly higher prediction overlap rate
-and emitted 167 fewer predictions. The regex variant is the default because it achieved higher
+These include generic date and company-name cues for Agreement Date, Effective Date, Expiration Date and
+Parties (`DATE_CUES`, `ENTITY_CUES`), added because the specific cues matched almost none of those categories'
+train gold spans. They were written from how dates and company names are formatted and checked on train gold
+spans only. Before them, regex gave 2,770 predictions, 32.42% overlap, 42.20% coverage and 989 fallbacks, and
+scored gave 2,603, 32.69%, 40.35% and 989.
+
+Regex retained 96 more gold spans, while cue scoring had a slightly higher prediction overlap rate
+and emitted 366 fewer predictions. The regex variant is the default because it achieved higher
 gold-span coverage; neither baseline is a trained span extractor. Fallback sentences are retained
 when no category cue matches, so reviewers should inspect `method` and treat all extracted text as
 candidate evidence rather than a legal conclusion. The probability column remains chunk-level.

@@ -39,6 +39,10 @@ scores higher than the others and `commercial_ops` lower, which drags bucket agr
 
 ## Rules vs. consensus (preview for #37)
 
+*Snapshot from when these files were written. R14's misfire below has since been fixed in the rules (it now
+scores 1, not 3); see `results/rule_validation/README.md` for current numbers. The files here weren't
+regenerated, because that would erase the `kind` and `note` columns in `disagreements.csv`.*
+
 | Measure | Value |
 |---|---|
 | Spearman, rule score vs. consensus median | 0.303 |
