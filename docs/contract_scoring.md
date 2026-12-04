@@ -142,10 +142,18 @@ text. The confidence is shown next to every score, so the reviewer can see which
   most 20 of the 326 train + tune contracts (6%); Renewal Term and Exclusivity matter most. Lowering
   Uncapped Liability from 5 to 4 changes only 4, so fixing the most over-rated weight alone won't reshuffle
   the queue much.
-- **The "renewal but no notice period" flag is mostly wrong** (validation, report only): 11 of its 13 flags
-  are false, because the classifier missed a notice-period clause that is there, and it misses 4 of the 6
-  real cases. The "no limitation of liability" flag is better: 5 of 38 false, none missed. Any change to
-  the renewal flag should be decided on tune.
+- **The "renewal but no notice period" flag was mostly wrong, so it's no longer raised from model
+  output.** The classifier rarely finds a separate notice-period clause, often because the notice sits
+  inside the renewal sentence. On tune, the flag was wrong 14 of 19 times and missed 5 of 10 real cases.
+  - Five options were fixed in advance and compared on tune with the flag from gold spans: keep it; only for
+    confirmed renewals; not when the renewal wording mentions notice; both; drop it.
+  - The rule was fewest false plus missed flags. Dropping it won (10 errors, against 13–19 for the others)
+    and changed no tune priority.
+  - On validation (reported once afterwards) it removes 11 false flags; the 6 real cases go unflagged,
+    where 2 were caught before.
+  - Gold-span scoring still raises the flag, as the risk-factor table says.
+
+  The "no limitation of liability" flag stays: 5 of 38 are false on validation, and none are missed.
 
 ## Known limits
 

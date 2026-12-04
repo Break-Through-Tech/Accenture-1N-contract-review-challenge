@@ -89,6 +89,20 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(points["score_fallback_text"]["risk_points"], risky)   # old behaviour read the fallback
 
 
+class FlagTests(unittest.TestCase):
+    def test_renewal_flag_is_dropped_for_model_output_only(self):
+        renewal = "This Agreement shall automatically renew for successive one-year terms."
+        model = evidence([("m", "Renewal Term", renewal, 0.9, "category_regex"),
+                          ("m", "Cap On Liability", CAP_AMOUNT, 0.9, "category_regex")])
+        _, flags = CC.score_with_confidence(model, ["m"])
+        self.assertEqual(flags.iloc[0]["not_found_flags"], "")
+        gold = model.drop(columns=["prob", "method"])
+        _, flags = CC.score_with_confidence(gold, ["m"])
+        self.assertEqual(flags.iloc[0]["not_found_flags"], R.FLAG_RENEWAL_NO_NOTICE)
+        _, flags = CC.score_with_confidence(model.iloc[:1], ["m"])        # the cap flag is kept
+        self.assertEqual(flags.iloc[0]["not_found_flags"], R.FLAG_NO_CAP)
+
+
 class LookNearTests(unittest.TestCase):
     TEXT = ("1. DEFINITIONS\n\nTerms mean things.\n\n12.5 ASSIGNMENT\n\nNeither party may assign. "
             "4. EXCLUSIVITY OF ENDORSEMENT During the term, Consultant shall not endorse others.")

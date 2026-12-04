@@ -53,11 +53,11 @@
       "share_of_model_flags_that_are_false": 0.13157894736842105
     },
     "Renewal found but no notice period \u2014 check how renewal is stopped.": {
-      "model_flags": 13,
+      "model_flags": 0,
       "gold_flags": 6,
-      "false_flags_clause_is_in_gold": 11,
-      "missed_flags": 4,
-      "share_of_model_flags_that_are_false": 0.8461538461538461
+      "false_flags_clause_is_in_gold": 0,
+      "missed_flags": 6,
+      "share_of_model_flags_that_are_false": null
     }
   }
 }

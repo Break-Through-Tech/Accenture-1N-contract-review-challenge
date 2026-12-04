@@ -89,7 +89,7 @@ confirmed, these numbers show agreement with those files, not proven human judgm
   and took 0.3–8 s each without a GPU. The largest chunk is 752 model tokens, within the 768 limit.
 - **All 82 match #32's saved predictions row for row**, so the pipeline reproduces the evidence stage exactly.
 - **Priorities:** 16 Review first, 63 Normal, 3 Low. 38 contracts get "No limitation of liability found —
-  check" and 13 get "Renewal found but no notice period".
+  check". The "Renewal found but no notice period" flag is no longer raised from model output (below).
 - **Effect of classifier errors on the queue.** Running the same triage on the gold spans of the same
   contracts gives risk points that correlate 0.77 (Spearman) with the model-based ones. 70 of 82
   contracts get the same priority, and the model puts 13 of the 17 gold Review-first contracts in Review
@@ -151,9 +151,10 @@ The top-ranked validation contract's report, with its clause table and evidence,
 - **The priority partly measures contract length.** Risk points are summed, so contracts with more clause
   types score higher: on train + tune gold, points correlate 0.59 with length and 0.84 with the number of
   clause types found.
-- **The "Renewal found but no notice period" flag is mostly wrong:** 11 of its 13 validation flags are
-  false, because the classifier missed the notice-period clause. The "no limitation of liability" flag is
-  wrong for 5 of 38 (`docs/contract_scoring.md`).
+- **The "Renewal found but no notice period" flag isn't raised from model output.** It was wrong 14 of 19
+  times on tune (and 11 of 13 on validation), because the classifier rarely finds a separate notice-period
+  clause. Dropping it was chosen on tune and changed no priority; real cases now go unflagged. The "no
+  limitation of liability" flag is wrong for 5 of 38 (`docs/contract_scoring.md`).
 - **Live mode hasn't been run here with the real weights**, which aren't in the repo. It was checked
   end to end with stand-in weights, and `predict_check.py` (#31) checked that the weights reproduce the
   saved probabilities.

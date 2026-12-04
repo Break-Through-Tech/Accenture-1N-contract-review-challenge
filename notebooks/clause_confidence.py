@@ -50,6 +50,13 @@ CONFIDENCE_RATES = {
     (False, False): 91 / 218,    # 0.42 -> Low
 }
 HIGH_MIN, MEDIUM_MIN = 0.90, 0.60               # confidence label cut-offs on the rate, fixed in advance
+# "Not found" flags that aren't raised from model output. The classifier rarely finds a separate notice-period
+# clause even when there is one (it's often inside the renewal sentence), so on the 66 tune contracts the
+# "Renewal found but no notice period" flag was wrong 14 of 19 times and missed 5 of 10 real cases. Four
+# variants, fixed in advance (only confirmed renewals; not when the renewal wording mentions notice; both; drop),
+# were compared with the flag from gold spans, choosing the fewest false + missed flags: dropping it won
+# (10 errors vs 13-19) and changed no tune priority. Gold-span scoring keeps the flag (risk_rules).
+MODEL_DROPPED_FLAGS = (R.FLAG_RENEWAL_NO_NOTICE,)
 POLICIES = ("score_fallback_text", "base_weight", "confirmed_only", "confidence_weighted")
 # Chosen on tune (results/clause_confidence/policy_comparison_tune.csv): unconfirmed clauses count in full at
 # their base weight. Dropping them found 1 of 14 gold Review-first contracts, and weighting them by confidence
@@ -166,6 +173,9 @@ def score_with_confidence(evidence: pd.DataFrame, contract_ids=None, policy: str
         clauses.loc[unconfirmed, "reasons"] = [   # keep the base-weight line, replace what the rules read
             f"{r.split(' | ')[0]} | {unconfirmed_reason(c)}"
             for r, c in zip(clauses.loc[unconfirmed, "reasons"], clauses.loc[unconfirmed, "category"])]
+    if "method" in evidence:   # model output, not gold spans
+        flags["not_found_flags"] = flags["not_found_flags"].fillna("").map(
+            lambda text: " | ".join(f for f in text.split(" | ") if f and f not in MODEL_DROPPED_FLAGS))
     clauses["passage_start"], clauses["passage_end"], clauses["look_near"] = np.nan, np.nan, ""
     if texts is not None and "start" in evidence and policy != "score_fallback_text":
         fallback = evidence[evidence["method"] == FALLBACK_METHOD].sort_values("prob", ascending=False)
