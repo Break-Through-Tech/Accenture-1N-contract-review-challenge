@@ -35,3 +35,23 @@ on demand).
 Adopted minus current macro F1: −0.009 (−0.027 to +0.030). **The tune gain in macro F1 did not replicate**;
 the difference is within noise. Precision and recall over all flags both rose, so the change helps common
 categories and is neutral to slightly negative on rare ones. Per the plan, nothing is changed after this run.
+
+## Adopted into the pipeline (2026-12-05)
+
+**No detectable macro-F1 difference on validation; adopted per protocol.** The validation interval contains the
+tune estimate, so 82 contracts can neither confirm nor reject a gain this small. The rule also matches what the
+tool does: it flags a contract by its best chunk, so cut-offs tuned for chunk-level F1 were tuned for something
+else. A second opinion (an AI model) agreed; it also noted that with a correction for the two alternatives
+tested, the tune interval's lower bound falls to about +0.001, so the true gain is likely smaller than +0.024.
+
+`python notebooks/classifier_experiment.py --write-cutoffs` wrote the contract-level cut-offs to
+`results/error_analysis/selected_thresholds.csv` (`threshold_ensemble_top2`); the earlier chunk-level ones are
+kept as `threshold_ensemble_top2_chunk_f1`.
+
+**Flags and evidence are now decided separately** (`evidence_span_extraction.mark_predicted`, used by the
+saved, live and tune paths): a contract has the clause when its best chunk reaches the contract cut-off, which
+is exactly what was evaluated; its evidence comes from the chunks at or above the chunk-level cut-off, or from
+its best chunk alone. Without this, near-zero contract cut-offs for common categories (Anti-Assignment 0.016,
+Document Name 0.032) would have pulled evidence from almost every chunk.
+
+The test set's primary metric is now fixed separately: `docs/test_evaluation_plan.md`.

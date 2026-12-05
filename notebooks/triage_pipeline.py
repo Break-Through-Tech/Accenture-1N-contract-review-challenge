@@ -46,7 +46,8 @@ import contract_scoring as C
 import risk_rules as R
 from clause_confidence import score_with_confidence
 from cuad_cleaning import clean_text_with_map
-from evidence_span_extraction import extract_evidence, load_ensemble_probs, merge_overlapping_hits
+from evidence_span_extraction import (extract_evidence, load_cutoffs, load_ensemble_probs, mark_predicted,
+                                      merge_overlapping_hits)
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = REPO_DIR / "results"
@@ -131,9 +132,13 @@ def check_probabilities(pred: pd.DataFrame, chunks: pd.DataFrame) -> None:
 
 
 def find_evidence(pred: pd.DataFrame, chunks: pd.DataFrame, clean_text: str) -> pd.DataFrame:
-    """Evidence sentences for every flagged (chunk, category), merged per category (#32's functions)."""
+    """Evidence sentences for every flagged (chunk, category), merged per category (#32's functions).
+
+    Which chunks count is decided here, the same way for saved and live probabilities: see ``mark_predicted``.
+    """
     texts = chunks.set_index("chunk_id")
     rows = []
+    pred = pred.assign(predicted=mark_predicted(pred, load_cutoffs(RESULTS_DIR)))
     for hit in pred[pred["predicted"]].itertuples(index=False):
         chunk_row = texts.loc[hit.chunk_id]
         for ev in extract_evidence(chunk_row["chunk_text"], int(chunk_row["chunk_start"]), hit.category, clean_text):

@@ -257,6 +257,31 @@ def load_ensemble_probs(results_dir: Path) -> pd.DataFrame:
     return probabilities
 
 
+CONTRACT_CUTOFF = "threshold_ensemble_top2"            # decides whether a contract has the clause
+CHUNK_CUTOFF = "threshold_ensemble_top2_chunk_f1"       # decides which of its chunks give evidence
+
+
+def load_cutoffs(results_dir: Path = RESULTS_DIR) -> pd.DataFrame:
+    """Per category: ``contract`` cut-off (contract-level best F1 on tune, docs/classifier_experiment_plan.md) and
+    ``chunk`` cut-off (chunk-level best F1 on tune; the same value when the file predates the change)."""
+    table = pd.read_csv(results_dir / "error_analysis" / "selected_thresholds.csv").set_index("category")
+    if table.index.duplicated().any() or CONTRACT_CUTOFF not in table:
+        raise ValueError(f"threshold file must have unique categories and {CONTRACT_CUTOFF}")
+    chunk = table[CHUNK_CUTOFF] if CHUNK_CUTOFF in table else table[CONTRACT_CUTOFF]
+    return pd.DataFrame({"contract": table[CONTRACT_CUTOFF].astype(float), "chunk": chunk.astype(float)})
+
+
+def mark_predicted(long: pd.DataFrame, cutoffs: pd.DataFrame) -> pd.Series:
+    """Which (chunk, category) rows give evidence. Needs contract_id, category, prob.
+
+    A contract has the clause when its best chunk reaches the contract cut-off. Its evidence then comes from
+    the chunks at or above the chunk cut-off, or from its best chunk alone if none is.
+    """
+    best = long.groupby(["contract_id", "category"])["prob"].transform("max")
+    flagged = best >= long["category"].map(cutoffs["contract"])
+    return flagged & ((long["prob"] >= long["category"].map(cutoffs["chunk"])) | (long["prob"] == best))
+
+
 def run(
     data_dir: Path,
     results_dir: Path,
@@ -297,19 +322,19 @@ def run(
 
     probs = load_ensemble_probs(results_dir)
     chunks = chunks.merge(probs, on=["chunk_id", "contract_id"], how="inner", validate="one_to_one")
-    thresholds = pd.read_csv(results_dir / "error_analysis" / "selected_thresholds.csv")
-    if thresholds["category"].duplicated().any() or "threshold_ensemble_top2" not in thresholds:
-        raise ValueError("threshold file must have unique categories and threshold_ensemble_top2")
-    threshold_by_category = thresholds.set_index("category")["threshold_ensemble_top2"].to_dict()
+    cutoffs = load_cutoffs(results_dir)
     categories = [column for column in probs.columns if column not in {"chunk_id", "contract_id"}]
-    if len(categories) != EXPECTED_CATEGORIES or set(categories) != set(threshold_by_category):
+    if len(categories) != EXPECTED_CATEGORIES or set(categories) != set(cutoffs.index):
         raise ValueError("probabilities and tune-selected thresholds must cover the same 41 categories")
+    long = chunks[["chunk_id", "contract_id", *categories]].melt(
+        id_vars=["chunk_id", "contract_id"], var_name="category", value_name="prob")
+    hits = set(map(tuple, long.loc[mark_predicted(long, cutoffs), ["chunk_id", "category"]].to_numpy()))
 
     rows = []
     for _, chunk in chunks.iterrows():
         for category in categories:
             probability = float(chunk[category])
-            if probability < threshold_by_category[category]:
+            if (chunk["chunk_id"], category) not in hits:
                 continue
             for evidence in extract_evidence(
                 chunk["chunk_text"], int(chunk["chunk_start"]), category,

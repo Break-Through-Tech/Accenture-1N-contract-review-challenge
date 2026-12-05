@@ -40,5 +40,17 @@ class CutoffTests(unittest.TestCase):
         self.assertEqual(len(f), X.N_FOLDS)
 
 
+class FlaggingTests(unittest.TestCase):
+    def test_contract_cutoff_flags_and_chunk_cutoff_picks_evidence(self):
+        import pandas as pd
+        from evidence_span_extraction import mark_predicted
+        cut = pd.DataFrame({"contract": [0.1], "chunk": [0.5]}, index=["Audit Rights"])
+        long = pd.DataFrame({"contract_id": ["a", "a", "a", "b", "b"], "chunk_id": list("12345"),
+                             "category": "Audit Rights", "prob": [0.6, 0.55, 0.2, 0.3, 0.05]})
+        # a: flagged, two chunks above 0.5. b: flagged (0.3 >= 0.1), none above 0.5 -> best chunk only
+        self.assertEqual(mark_predicted(long, cut).tolist(), [True, True, False, True, False])
+        self.assertFalse(mark_predicted(long.assign(prob=[0.05] * 5), cut).any())     # nothing reaches 0.1
+
+
 if __name__ == "__main__":
     unittest.main()

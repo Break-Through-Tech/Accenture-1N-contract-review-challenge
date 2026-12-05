@@ -5,6 +5,11 @@ end. Run from the repository root (no GPU; a few minutes):
 
     python notebooks/classifier_experiment.py                      # tune cross-validation only
     python notebooks/classifier_experiment.py --score-validation   # the one validation run, after that
+    python notebooks/classifier_experiment.py --write-cutoffs      # put the adopted cut-offs in the pipeline
+
+``--write-cutoffs`` refits the adopted rule (contract-level best F1, w = 0) on all 66 tune contracts and writes
+it to ``results/error_analysis/selected_thresholds.csv`` as ``threshold_ensemble_top2``, the column the
+pipeline reads. The earlier chunk-level cut-offs are kept there as ``threshold_ensemble_top2_chunk_f1``.
 """
 
 from __future__ import annotations
@@ -222,7 +227,11 @@ def main() -> None:
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--score-validation", action="store_true", help="the single validation run (plan)")
+    parser.add_argument("--write-cutoffs", action="store_true", help="write the adopted cut-offs for the pipeline")
     args = parser.parse_args()
+    if args.write_cutoffs:
+        write_cutoffs()
+        return
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     chunk_labels = pd.read_parquet(E.PROCESSED / "chunk_labels_df.parquet")
     transformer = {s: E.ensemble_probs(s) for s in ("tune", "val")}
@@ -285,6 +294,26 @@ def main() -> None:
     write_per_category(tune, flags, categories)
     (OUTPUT_DIR / "summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
+
+
+def write_cutoffs() -> None:
+    """Refit the adopted rule on all of tune and store it where the pipeline reads its cut-offs."""
+    summary = json.loads((OUTPUT_DIR / "summary.json").read_text(encoding="utf-8"))["adopted"]
+    w, rule = summary["weight"], summary["rule"]
+    chunk_labels = pd.read_parquet(E.PROCESSED / "chunk_labels_df.parquet")
+    probs = E.ensemble_probs("tune")
+    categories = [c for c in probs.columns if c not in ("chunk_id", "contract_id")]
+    tune = Split(probs, tfidf_probs(categories)["tune"], chunk_labels, categories)
+    z = fit_cutoffs(tune, w, rule, np.arange(len(tune.contracts)))
+    p = 1 / (1 + np.exp(-z))
+    p = np.floor(p * 1e6) / 1e6          # round down, so the contract that set a cut-off still reaches it
+    table = pd.read_csv(E.THRESHOLDS)
+    if "threshold_ensemble_top2_chunk_f1" not in table:
+        table.insert(2, "threshold_ensemble_top2_chunk_f1", table["threshold_ensemble_top2"])
+    table["threshold_ensemble_top2"] = table["category"].map(dict(zip(categories, p)))
+    assert table["threshold_ensemble_top2"].between(0, 1).all()
+    table.to_csv(E.THRESHOLDS, index=False)
+    print(f"wrote {rule} cut-offs (w = {w}) for {len(table)} categories to {E.THRESHOLDS}")
 
 
 def write_per_category(tune: Split, flags: dict, categories) -> None:
