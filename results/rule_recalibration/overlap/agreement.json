@@ -1,0 +1,23 @@
+{
+  "models": {
+    "a": {
+      "model": "not recorded (model A)",
+      "version": "not recorded",
+      "run_date": "2026-12-05"
+    },
+    "b": {
+      "model": "not recorded (model B)",
+      "version": "not recorded",
+      "run_date": "2026-12-05"
+    },
+    "c": {
+      "model": "not recorded (model C)",
+      "version": "not recorded",
+      "run_date": "2026-12-05"
+    }
+  },
+  "mean_pairwise": {
+    "spearman": 0.974,
+    "weighted_kappa": 0.973
+  }
+}

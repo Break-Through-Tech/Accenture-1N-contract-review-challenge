@@ -1,0 +1,96 @@
+{
+  "prior_strength_k": 4,
+  "weights": {
+    "Anti-Assignment": {
+      "old": 2,
+      "n": 6,
+      "tune_mean": 2.5,
+      "new": 2
+    },
+    "Audit Rights": {
+      "old": 2,
+      "n": 6,
+      "tune_mean": 2.0,
+      "new": 2
+    },
+    "Change Of Control": {
+      "old": 4,
+      "n": 6,
+      "tune_mean": 2.333,
+      "new": 3
+    },
+    "Exclusivity": {
+      "old": 4,
+      "n": 6,
+      "tune_mean": 3.167,
+      "new": 4
+    },
+    "Insurance": {
+      "old": 2,
+      "n": 6,
+      "tune_mean": 2.0,
+      "new": 2
+    },
+    "Ip Ownership Assignment": {
+      "old": 4,
+      "n": 6,
+      "tune_mean": 3.333,
+      "new": 4
+    },
+    "Liquidated Damages": {
+      "old": 3,
+      "n": 4,
+      "tune_mean": 3.0,
+      "new": 3
+    },
+    "Most Favored Nation": {
+      "old": 3,
+      "n": 2,
+      "tune_mean": 3.5,
+      "new": 3
+    },
+    "Non-Compete": {
+      "old": 4,
+      "n": 6,
+      "tune_mean": 3.0,
+      "new": 3
+    },
+    "Notice Period To Terminate Renewal": {
+      "old": 2,
+      "n": 6,
+      "tune_mean": 1.833,
+      "new": 2
+    },
+    "Renewal Term": {
+      "old": 3,
+      "n": 6,
+      "tune_mean": 1.333,
+      "new": 2
+    },
+    "Termination For Convenience": {
+      "old": 3,
+      "n": 6,
+      "tune_mean": 2.0,
+      "new": 2
+    },
+    "Uncapped Liability": {
+      "old": 5,
+      "n": 6,
+      "tune_mean": 2.167,
+      "new": 3
+    }
+  },
+  "spearman_vs_tune_consensus": {
+    "v2_with_signals": 0.41087087940348127,
+    "v2_weight_only": 0.4939927564776615
+  },
+  "with_minus_weight_only": {
+    "value": -0.08312187707418023,
+    "ci95": [
+      -0.23258770423598818,
+      0.07849427161635485
+    ]
+  },
+  "decision": "keep the text signals",
+  "status": "proposal: not applied to risk_rules.py until the team freezes rules v2"
+}

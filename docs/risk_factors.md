@@ -26,14 +26,14 @@ validation in #37.
 
 | Category | Weight | % of contracts | Why it matters | Riskier when (text signals) | Less risky when | If not found | Sources |
 |---|---|---|---|---|---|---|---|
-| **Uncapped Liability** | 5 | 21.8% | A party's exposure for some breaches has no ceiling. Carve-outs from a cap (e.g. IP infringement, confidentiality, data breach) often decide the real exposure more than the cap amount does. | Broad carve-outs: indemnification, confidentiality, IP infringement, data breach; words like "unlimited", "shall not apply to" | Carve-outs limited to fraud, gross negligence or wilful misconduct; a "super cap" instead of no cap | No flag | S1, S3 |
+| **Uncapped Liability** | 3 (v1: 5) | 21.8% | A party's exposure for some breaches has no ceiling. Carve-outs from a cap (e.g. IP infringement, confidentiality, data breach) often decide the real exposure more than the cap amount does. | Broad carve-outs: indemnification, confidentiality, IP infringement, data breach; words like "unlimited", "shall not apply to" | Carve-outs limited to fraud, gross negligence or wilful misconduct; a "super cap" instead of no cap | No flag | S1, S3 |
 | **Cap on Liability** | — (flag only) | 53.9% | A cap is protective. Its *absence* means no contractual limit on damages, which reviewers treat as a trap worth flagging. | Cap present but no amount or formula found; many exclusions from the cap; service credits count toward the cap | Clear amount or formula (e.g. "fees paid in the prior 12 months") | **Flag:** "No limitation of liability found — check." (Missing caps are a common review issue [S4].) | S1, S3, S4 |
-| **Change of Control** | 4 | 23.7% | Lets a counterparty terminate or demand consent if a party is acquired, which can affect a deal's value and timeline. | Termination right at "sole discretion" or "adverse to its interests"; no time window to exercise it; "indirect" ownership triggers; clawback or accelerated payment | Notice only; consent "not to be unreasonably withheld"; fixed exercise window | No flag (anti-assignment can still apply) | S1, S7, S8 |
+| **Change of Control** | 3 (v1: 4) | 23.7% | Lets a counterparty terminate or demand consent if a party is acquired, which can affect a deal's value and timeline. | Termination right at "sole discretion" or "adverse to its interests"; no time window to exercise it; "indirect" ownership triggers; clawback or accelerated payment | Notice only; consent "not to be unreasonably withheld"; fixed exercise window | No flag (anti-assignment can still apply) | S1, S7, S8 |
 | **Anti-Assignment** | 2 | 73.3% | Requires consent or notice before the contract is transferred. Matters most in asset sales, where contracts move by assignment. | Covers transfers "by operation of law" or by merger; consent at the counterparty's discretion | Consent "not to be unreasonably withheld"; exceptions for affiliates or successors | No flag | S1, S6, S7, S8 |
-| **Non-Compete** | 4 | 23.3% | Restricts a party from competing in a business, geography or sector. Enforceability varies a lot by state (e.g. largely barred in California). | Broad scope (all similar business lines); long duration; wide or worldwide geography; continues after termination | Narrow scope tied to the contract's subject; short duration | No flag | S1, S10 |
+| **Non-Compete** | 3 (v1: 4) | 23.3% | Restricts a party from competing in a business, geography or sector. Enforceability varies a lot by state (e.g. largely barred in California). | Broad scope (all similar business lines); long duration; wide or worldwide geography; continues after termination | Narrow scope tied to the contract's subject; short duration | No flag | S1, S10 |
 | **Exclusivity** | 4 | 35.3% | An exclusive-dealing commitment can lock a party out of a whole market. It can be buried in definitions or the "Entire Agreement" clause. | "exclusive", "sole", "all requirements"; one-way; survives termination; combined with a unilateral renewal | Mutual; limited territory, product or time | No flag | S1, S4 |
-| **Termination for Convenience** | 3 | 35.9% | One or both parties can end the contract without cause, trading certainty for flexibility. | Only one party may terminate; short notice; no termination fee; unclear treatment of prepaid amounts | Mutual right; long notice; minimum term; termination fee | No flag | S1, S3, S5 |
-| **Renewal Term** | 3 | 34.5% | Automatic renewal can lock a party into another term if a notice deadline is missed. | "automatically renew", "successive"; renewal right held by one party only (unilateral) | Renewal requires both parties' agreement | No flag (expiry without renewal can disrupt service, but isn't scored) | S1, S3, S4 |
+| **Termination for Convenience** | 2 (v1: 3) | 35.9% | One or both parties can end the contract without cause, trading certainty for flexibility. | Only one party may terminate; short notice; no termination fee; unclear treatment of prepaid amounts | Mutual right; long notice; minimum term; termination fee | No flag | S1, S3, S5 |
+| **Renewal Term** | 2 (v1: 3) | 34.5% | Automatic renewal can lock a party into another term if a notice deadline is missed. | "automatically renew", "successive"; renewal right held by one party only (unilateral) | Renewal requires both parties' agreement | No flag (expiry without renewal can disrupt service, but isn't scored) | S1, S3, S4 |
 | ↳ **Notice Period to Terminate Renewal** | 2 | 21.8% | Sets the deadline for stopping a renewal. The longer it is, the easier it is to miss. | 90+ days | 30 days or less | **Flag when Renewal Term is found but no notice period:** "Renewal found but no notice period — check how renewal is stopped." | S1, S3 |
 | **IP Ownership Assignment** | 4 | 24.3% | IP created by one party becomes the other's property. Broad definitions of "deliverables" or "work product" can capture a party's own tools and improvements. | "all right, title and interest"; "work made for hire"; broad definitions covering improvements or background IP | Limited to deliverables built from materials the other party supplied | No flag | S1, S4 |
 | **Most Favored Nation** | 3 | 5.5% | Promises a party terms at least as good as anyone else's. Vague wording invites breach and disputes, and MFNs can draw antitrust scrutiny. | Short, open-ended wording ("no greater than prices charged to any other customer"); no defined comparison group | Specifies exactly which products and which customer arrangements are compared | No flag | S1, S4 |
@@ -43,11 +43,25 @@ validation in #37.
 
 ## How the weights were chosen
 
-No source assigns numeric weights. The guides explain *why* each clause matters, and the CUAD paper
-doesn't rank categories. The weights are the team's judgment, ordered roughly by **how bad the worst case
-is and how hard it is to get out of**:
+**Rules v2 (current, 2026-12-05).** The weights were re-set from blind scores, following the pre-registered
+plan in `docs/rule_recalibration_plan.md`. Three AI models scored 72 **tune** clauses (about 6 per category)
+for how much they need a reviewer's attention. For each category, the new weight is
+round((n × median-score mean + 4 × v1 weight) / (n + 4)), so the v1 weight acts as a prior. Five weights moved
+down (Uncapped Liability 5→3, Change of Control 4→3, Non-Compete 4→3, Termination for Convenience 3→2,
+Renewal Term 3→2); the rest stayed. The text signals were kept. **The reference is AI judgment, not legal
+judgment.** Details: `results/rule_recalibration/`.
 
-| Weight | Reasoning | Categories |
+| Weight (v2) | Categories |
+|---|---|
+| 4 | Exclusivity, IP Ownership Assignment |
+| 3 | Uncapped Liability, Change of Control, Non-Compete, Most Favored Nation, Liquidated Damages |
+| 2 | Termination for Convenience, Renewal Term, Notice Period to Terminate Renewal, Insurance, Audit Rights, Anti-Assignment |
+
+**Rules v1 (original).** No source assigns numeric weights. The guides explain *why* each clause matters, and
+the CUAD paper doesn't rank categories. The v1 weights were the team's judgment, ordered roughly by **how bad
+the worst case is and how hard it is to get out of**:
+
+| Weight (v1) | Reasoning | Categories |
 |---|---|---|
 | 5 | Money at risk with no upper limit | Uncapped Liability |
 | 4 | Could cost a lot or restricts the business itself, and is hard to undo once signed | Change of Control, Non-Compete, Exclusivity, IP Ownership Assignment |
@@ -57,9 +71,8 @@ is and how hard it is to get out of**:
 Cap on Liability has no weight: a cap is protective, and its absence produces a "Not found — check" flag
 instead of a score.
 
-The weights are a starting proposal, not a finding. The team validation set (#36) scores clauses by hand
-without seeing them, and #37 measures how well the rules agree. Weights should be revised if the
-annotators consistently rank a category higher or lower than its weight suggests.
+The v1 weights were a starting proposal. #37 found they agreed weakly with the #36 reference (Spearman
+0.27), and an outside AI on tune gave the same picture, which led to v2.
 
 ## Not risk-scored
 

@@ -1,9 +1,9 @@
 # Plan: recalibrating the risk rules without overfitting
 
-**Status: in progress.** The rules stay as they are (call them **rules v1**) until `apply` has run on the
-tune scores; its result is then written into `risk_rules.py` as rules v2 without a separate approval step.
-Background: `results/rule_validation/README.md` (#37) and the outside-AI reference in
-`results/rule_validation/llm_reference/`.
+**Status: done (2026-12-05).** Rules v2 are in `notebooks/risk_rules.py` (`WEIGHTS_V1` keeps the original
+weights). Results and the one validation evaluation: `results/rule_recalibration/README.md`. In short, v2
+corrects the over-scoring (Uncapped Liability 5→3 and four other weights down) but doesn't improve the ranking,
+which depends on the text signals.
 
 **The annotators are AI models, not people.** Several different models score the same clauses blind
 (`docs/risk_annotation_guide_v2.md`), and their consensus is the reference. This trades legal judgment for
@@ -120,7 +120,10 @@ Fill these in, date them and commit them **before** the tune scores are opened. 
       (`data/annotations_v2/worked_examples.csv`).
 - [x] Section 4 fixed (k = 4) before any v2 score was seen.
 - [x] No test annotations.
-- [ ] Run at least 3 models on tune and overlap, record them in `data/annotations_v2/models.csv`.
-- [ ] Record which model scored `results/rule_validation/llm_reference/` and which chose the worked examples.
-- [ ] `agreement` on both sets, then `apply` on tune, then write rules v2 into `risk_rules.py`.
-- [ ] One evaluation on validation (section 5).
+- [x] Three models (A, B, C) on tune and overlap, in `data/annotations_v2/models.csv`. Names and versions
+      weren't recorded.
+- [ ] Record which model scored `results/rule_validation/llm_reference/` and which chose the worked examples
+      (still unknown).
+- [x] `agreement` on both sets, then `apply` on tune, then rules v2 written into `risk_rules.py`.
+- [x] One evaluation on validation (section 5).
+- [ ] Regenerate the outputs that used v1 weights (see `results/rule_recalibration/README.md`).

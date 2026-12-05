@@ -56,7 +56,7 @@ class TriageTests(unittest.TestCase):
 
     def test_points_priorities_and_ranks(self):
         t = self.table
-        self.assertEqual(t.loc["big", "risk_points"], 2 + 3 + 3 + 3)
+        self.assertEqual(t.loc["big", "risk_points"], 2 + 3 + 3 + 2)    # audit 4, IP 5, non-compete 5, uncapped 4
         self.assertEqual((t.loc["big", "priority"], t.loc["big", "rank"], t.loc["big", "n_high"]), ("Review first", 1, 4))
         self.assertEqual(t.loc["calm", "priority"], "Low")
         self.assertEqual(t.loc["nocap", "priority"], "Normal")       # no cap -> "Not found — check"

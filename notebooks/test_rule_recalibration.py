@@ -96,8 +96,8 @@ class RecalibrationTests(unittest.TestCase):
         before = {c: R.RULES[c]["weight"] for c in R.RULES}
         rows = []
         for i in range(6):
-            rows.append((f"c{i}", "Uncapped Liability", "Liability shall be unlimited for fraud.", 2))
-            rows.append((f"c{i}", "Audit Rights", "Licensor may audit the books at any time without notice.", 1 + i % 2))
+            rows.append((f"c{i}", "Uncapped Liability", "Liability shall be unlimited for fraud.", 1))
+            rows.append((f"c{i}", "Audit Rights", "Licensor may audit the books at any time without notice.", 3 + i % 2))
         table = pd.DataFrame(rows, columns=["contract_id", "category", "evidence_text", "consensus"])
         out = RC.recalibrate(table, reps=50)
         self.assertEqual({c: R.RULES[c]["weight"] for c in R.RULES}, before)

@@ -220,12 +220,22 @@ def _operation_of_law_or_merger(text: str) -> str | None:
 
 
 # --------------------------------------------------------------------------- the rules (data)
+# Weights are rules v2 (2026-12-05): set by notebooks/rule_recalibration.py ``apply`` from the median of three
+# AI models scoring 72 tune clauses blind, shrunk toward the v1 weight (k = 4; docs/rule_recalibration_plan.md).
+# Five weights moved down; signals are unchanged. WEIGHTS_V1 keeps the original weights for comparison.
+
+WEIGHTS_V1 = {
+    "Uncapped Liability": 5, "Change Of Control": 4, "Non-Compete": 4, "Exclusivity": 4,
+    "Ip Ownership Assignment": 4, "Termination For Convenience": 3, "Renewal Term": 3,
+    "Most Favored Nation": 3, "Liquidated Damages": 3, "Notice Period To Terminate Renewal": 2,
+    "Insurance": 2, "Audit Rights": 2, "Anti-Assignment": 2,
+}
 # Each signal is (name, detector, reason). A detector takes the evidence text and returns a
 # short quote of what it found, or None. Names are stable ids for tuning and reporting.
 
 RULES = {
     "Uncapped Liability": {
-        "weight": 5, "sources": "S1, S3",
+        "weight": 3, "sources": "S1, S3",
         "riskier": [
             ("carve_out_indemnification", _broad_carve_out("indemnification"),
              "Liability for indemnification is carved out of the cap"),
@@ -245,7 +255,7 @@ RULES = {
         ],
     },
     "Change Of Control": {
-        "weight": 4, "sources": "S1, S7, S8",
+        "weight": 3, "sources": "S1, S7, S8",
         "riskier": [
             ("sole_discretion", _regex(r"\b(?:sole|absolute) discretion\b|\badverse to (?:its|their|the) interests?\b"),
              "Counterparty may act at its sole discretion"),
@@ -282,7 +292,7 @@ RULES = {
         ],
     },
     "Non-Compete": {
-        "weight": 4, "sources": "S1, S10",
+        "weight": 3, "sources": "S1, S10",
         "riskier": [
             ("broad_scope", _regex(r"\b(?:any|all) (?:business|products?|services?|activit\w*)\b.{0,60}\b(?:compet|similar)|"
                                    r"\b(?:similar|competing|competitive) (?:business|products?|services?)\b"),
@@ -316,7 +326,7 @@ RULES = {
         ],
     },
     "Termination For Convenience": {
-        "weight": 3, "sources": "S1, S3, S5",
+        "weight": 2, "sources": "S1, S3, S5",
         "riskier": [
             ("short_notice", _short_notice, "Short notice (30 days or less)"),
         ],
@@ -328,7 +338,7 @@ RULES = {
         ],
     },
     "Renewal Term": {
-        "weight": 3, "sources": "S1, S3, S4",
+        "weight": 2, "sources": "S1, S3, S4",
         "riskier": [
             ("automatic_renewal", _regex(r"\bautomatic(?:ally)?\b.{0,40}\b(?:renew|extend)|\b(?:renew|extend)\w*\b.{0,40}\bautomatic|"
                                          r"\bsuccessive\b|\btacit(?:ly)?\b|\bevergreen\b"),

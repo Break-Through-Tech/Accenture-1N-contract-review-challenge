@@ -7,6 +7,7 @@ Run from the repository root:
     python notebooks/rule_recalibration.py prompt      # write the prompts to paste into each model
     python notebooks/rule_recalibration.py agreement   # models vs each other only (no rule scores)
     python notebooks/rule_recalibration.py apply       # section 4 of the plan, on tune only
+    python notebooks/rule_recalibration.py evaluate    # section 5: v1 vs v2 on validation, run once
 
 ``sample`` writes two sets to ``data/annotations_v2/``:
 
@@ -349,6 +350,80 @@ def cmd_apply(args) -> None:
     print(json.dumps(result, indent=2))
 
 
+# --------------------------------------------------------------------------- evaluate (plan section 5, once)
+
+def rule_scores(sample: pd.DataFrame, weights: dict[str, int] | None = None) -> np.ndarray:
+    """Rule scores for ``sample`` (category, evidence_text) under ``weights`` (None = the weights in force)."""
+    with weights_set(weights or {}):
+        return np.array([R.score_clause(c, t)[0] for c, t in zip(sample["category"], sample["evidence_text"])])
+
+
+def compare_versions(v1, v2, ref, groups: pd.Series, reps: int = RV.N_BOOTSTRAP) -> dict:
+    """Spearman and weighted kappa of v1 and v2 against ``ref``, with contract-bootstrap intervals."""
+    v1, v2, ref = (np.asarray(x, float) for x in (v1, v2, ref))
+    groups = groups.reset_index(drop=True)
+    every = np.arange(len(ref))
+    rho = lambda x: (lambda i: float(spearmanr(x[i], ref[i])[0]))
+    kap = lambda x: (lambda i: RV.weighted_kappa(x[i], ref[i]))
+    out = {"n_clauses": len(ref), "n_contracts": int(groups.nunique())}
+    for name, x in (("v1", v1), ("v2", v2)):
+        out[name] = {"spearman": rho(x)(every), "spearman_ci95": RV.cluster_bootstrap_interval(rho(x), groups, reps=reps),
+                     "weighted_kappa": kap(x)(every), "kappa_ci95": RV.cluster_bootstrap_interval(kap(x), groups, reps=reps),
+                     "mean_score": float(x.mean())}
+    diff = lambda i: rho(v2)(i) - rho(v1)(i)
+    out["v2_minus_v1_spearman"] = {"value": diff(every), "ci95": RV.cluster_bootstrap_interval(diff, groups, reps=reps)}
+    out["reference_mean_score"] = float(ref.mean())
+    return out
+
+
+def cmd_evaluate(args) -> None:
+    import contract_level_checks as K
+    import contract_scoring as C
+    from demo_data import load_contract_texts
+    from risk_validation_set import CUAD_JSON, load_gold_spans, read_ids
+
+    out_path = OUTPUT_DIR / "evaluation_validation.json"
+    assert args.force or not out_path.exists(), f"{out_path.name} exists: the evaluation runs once (plan section 5)"
+    sample, _scores, _buckets, consensus = RV.load_reference()
+    result = {"note": "Run once after rules v2 were frozen. The references are the #36 files (unverified source) "
+                      "and three AI models; neither is legal judgment."}
+
+    ref36 = consensus.loc[sample.index, "consensus_score"]
+    result["vs_36_reference"] = compare_versions(rule_scores(sample, R.WEIGHTS_V1), rule_scores(sample), ref36,
+                                                 sample["contract_id"], reps=args.reps)
+
+    key = pd.read_csv(OUTPUT_DIR / "overlap_key.csv").set_index("clause_id")
+    ai = pd.read_csv(OUTPUT_DIR / "overlap" / "consensus.csv").set_index("clause_id")
+    overlap = sample.loc[key.loc[ai.index, "old_clause_id"]].set_index(ai.index)
+    result["vs_ai_overlap"] = compare_versions(rule_scores(overlap, R.WEIGHTS_V1), rule_scores(overlap),
+                                               ai["consensus"], overlap["contract_id"], reps=args.reps)
+    old = ref36.loc[key.loc[ai.index, "old_clause_id"]].to_numpy()
+    result["36_reference_vs_ai_overlap"] = {
+        "spearman": float(spearmanr(old, ai["consensus"])[0]),
+        "weighted_kappa": RV.weighted_kappa(old, ai["consensus"]),
+        "mean_36": float(old.mean()), "mean_ai": float(ai["consensus"].mean())}
+
+    def queue(weights):
+        with weights_set(weights or {}):
+            clauses, flags, _ = C.gold_clause_scores(["val_contracts.txt"])
+            return C.triage(clauses, flags)["priority"].value_counts().reindex(C.PRIORITIES).fillna(0).astype(int)
+    result["validation_priorities_gold_spans"] = {"v1": queue(R.WEIGHTS_V1).to_dict(), "v2": queue(None).to_dict()}
+
+    ids = read_ids(R.SPLITS_DIR / "train_contracts.txt") + read_ids(R.SPLITS_DIR / "tune_contracts.txt")
+    gold = load_gold_spans(CUAD_JSON, ids)[["contract_id", "category", "evidence_text"]]
+    lengths = pd.Series({cid: len(t) for cid, t in load_contract_texts(ids).items()})
+    confound = {}
+    for name, weights in (("v1", R.WEIGHTS_V1), ("v2", None)):
+        with weights_set(weights or {}):
+            c = K.length_confound(gold, ids, lengths)
+        confound[name] = {k: c[k] for k in ("spearman_points_vs_characters", "spearman_points_vs_categories_found",
+                                            "priority_counts")}
+    result["length_confound_train_tune_gold"] = confound
+
+    out_path.write_text(json.dumps(result, indent=2, default=list) + "\n", encoding="utf-8")
+    print(json.dumps(result, indent=2, default=list))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -360,6 +435,10 @@ def main() -> None:
     apply = sub.add_parser("apply")
     apply.add_argument("--reps", type=int, default=RV.N_BOOTSTRAP)
     apply.set_defaults(func=cmd_apply)
+    evaluate = sub.add_parser("evaluate")
+    evaluate.add_argument("--reps", type=int, default=RV.N_BOOTSTRAP)
+    evaluate.add_argument("--force", action="store_true", help="overwrite an earlier evaluation (don't)")
+    evaluate.set_defaults(func=cmd_evaluate)
     args = parser.parse_args()
     args.func(args)
 

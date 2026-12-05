@@ -84,13 +84,19 @@ class RuleTableTests(unittest.TestCase):
         self.assertEqual(set(thresholds["category"]), R.ALL_CATEGORIES)
 
     def test_weights_match_risk_factor_table(self):
-        expected = {
-            "Uncapped Liability": 5, "Change Of Control": 4, "Non-Compete": 4, "Exclusivity": 4,
-            "Ip Ownership Assignment": 4, "Termination For Convenience": 3, "Renewal Term": 3,
+        expected = {   # rules v2 (docs/rule_recalibration_plan.md)
+            "Uncapped Liability": 3, "Change Of Control": 3, "Non-Compete": 3, "Exclusivity": 4,
+            "Ip Ownership Assignment": 4, "Termination For Convenience": 2, "Renewal Term": 2,
             "Most Favored Nation": 3, "Liquidated Damages": 3, "Notice Period To Terminate Renewal": 2,
             "Insurance": 2, "Audit Rights": 2, "Anti-Assignment": 2,
         }
         self.assertEqual({c: r["weight"] for c, r in R.RULES.items()}, expected)
+        self.assertEqual(set(R.WEIGHTS_V1), set(R.RULES))
+        table = (REPO_DIR / "docs" / "risk_factors.md").read_text(encoding="utf-8")
+        for category, weight in expected.items():   # the table shows the weights in use
+            row = next(l for l in table.splitlines() if l.lower().startswith(f"| **{category.lower()}**")
+                       or l.lower().startswith(f"| ↳ **{category.lower()}**"))
+            self.assertEqual(row.split("|")[2].strip().split()[0], str(weight), category)
 
     def test_flag_wording_matches_risk_factor_table(self):
         table = (REPO_DIR / "docs" / "risk_factors.md").read_text(encoding="utf-8")
@@ -109,8 +115,9 @@ class RuleTableTests(unittest.TestCase):
 class ScoreClauseTests(unittest.TestCase):
     def test_no_signals_scores_base_weight_with_reason(self):
         score, reasons = R.score_clause("Non-Compete", "Distributor shall not compete.")
-        self.assertEqual(score, 4)
-        self.assertIn("base weight 4", reasons[0])
+        weight = R.RULES["Non-Compete"]["weight"]
+        self.assertEqual(score, weight)
+        self.assertIn(f"base weight {weight}", reasons[0])
         self.assertIn("No riskier or less-risky signals", reasons[1])
 
     def test_signals_move_score_and_quote_the_text(self):
@@ -246,9 +253,10 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(pd.isna(cap["risk_bucket"]))
         self.assertIn("Cap amount or formula found", cap["reasons"])
         renewal = clauses[clauses["category"] == "Renewal Term"].iloc[0]
-        self.assertEqual(renewal["risk_bucket"], "High")
+        expected = R.RULES["Renewal Term"]["weight"] + 1          # "renews automatically" is a riskier signal
+        self.assertEqual((renewal["score"], renewal["risk_bucket"]), (expected, R.risk_bucket(expected)))
         a, b = contracts.set_index("contract_id").loc[["a", "b"]].to_dict("records")
-        self.assertEqual((a["n_risk_clauses"], a["max_score"], a["top_category"]), (1, 4.0, "Renewal Term"))
+        self.assertEqual((a["n_risk_clauses"], a["max_score"], a["top_category"]), (1, expected, "Renewal Term"))
         self.assertEqual(a["not_found_flags"], R.FLAG_RENEWAL_NO_NOTICE)
         self.assertEqual((b["n_risk_clauses"], b["not_found_flags"]), (0, R.FLAG_NO_CAP))
 
