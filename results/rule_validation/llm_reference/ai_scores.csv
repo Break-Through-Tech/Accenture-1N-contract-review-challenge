@@ -1,0 +1,81 @@
+id,score,favours,confidence,reason
+T001,3,one-sided,medium,"Auto-renews yearly with unspecified fee adjustments; only Licensee can give non-renewal notice, 30 days ahead."
+T002,1,unclear,medium,"Optional shipment insurance arranged on request; parties redacted, so can't tell who bears it; little exposure."
+T003,4,one-sided,high,"Broad work-for-hire plus present assignment of all IP rights to Imprimis, with further-assurance obligations on Surgical."
+T004,2,mutual,high,Mutual one-year auto-renewal; 60-day non-renewal notice is a calendar item to track.
+T005,3,one-sided,medium,Agency barred from selling competing professional liability products in Nevada; limited to one state and product line.
+T006,3,mutual,medium,"Mutual consequential-damages exclusion carves out indemnities and Section 14 breaches, leaving those exposures unlimited."
+T007,3,one-sided,medium,Exclusion carves out indemnity and confidentiality; the gross negligence/wilful misconduct carve-out applies to Supplier only.
+T008,3,mutual,medium,"All liability limits removed for confidentiality breach, gross negligence, fraud and wilful misconduct; mutual but uncapped."
+T009,3,unclear,medium,"Auto-renewal needs six months' notice, which is long and easy to miss; text doesn't say who may give notice."
+T010,2,mutual,medium,Standard mutual consequential-damages exclusion with a single narrow carve-out for Section 12.1 claims.
+T011,4,one-sided,medium,"Pricing guaranteed as good as any customer's, with ongoing notice duty and Roche's right to amend; partly redacted."
+T012,3,one-sided,medium,"Nuance alone may terminate at will before the Distribution; window limited, and automatic termination with Separation Agreement."
+T013,3,mutual,medium,"Mutual consent needed for any assignment, including by operation of law (mergers); breaches void, which could hinder M&A."
+T014,2,one-sided,high,Provider must carry $1M liability cover naming Company as additional insured; standard amount with 30-day cancellation notice.
+T015,2,mutual,high,Either party may decline renewal with 120 days' notice (word 'days' missing); long notice window to track.
+T016,2,one-sided,medium,"Plain conveyance of rights under a Transferred Contract; doesn't say which obligations pass, so scope needs checking."
+T017,3,one-sided,high,"Channel Partner can't assign the agreement, software or services without iPass consent; breaches void; could block a sale."
+T018,4,one-sided,medium,"Perpetual, exclusive, royalty-free, sublicensable licence to Roche plus FMI exclusivity restricting third parties; terms redacted, text cut off."
+T019,2,mutual,high,Independent-accountant audit of billings capped at once yearly within two years; interference wording appears to name the wrong party.
+T020,2,one-sided,high,Provider must carry $1M liability cover naming Company as additional insured; standard amount with 30-day cancellation notice.
+T021,4,one-sided,medium,AVDU barred for 24 months after termination from acquiring any technology or company UTK presented; could block deals.
+T022,3,one-sided,medium,"$100 per day after a 10-day cure period, plus a termination right for unauthorised products; amount small, termination serious; truncated."
+T023,3,one-sided,medium,Broad pricing and allowances guarantee for ALFA AESAR against all channels; existing partner prices excluded.
+T024,2,mutual,medium,Ends unless either party elects renewal 30 days ahead; wording ambiguous about whether it ends before expiry.
+T025,1,mutual,high,"Renewal only by mutual written agreement, capped at three one-year terms; no automatic lock-in."
+T026,2,mutual,high,"Assignment allowed without consent on merger, asset sale or to affiliates, with assumption and notice; counterparty loses veto."
+T027,2,mutual,high,Either party may terminate on 30 days' notice; little lock-in but little continuity assurance.
+T028,2,mutual,high,Mutual termination without cause on four months' notice; balanced and predictable.
+T029,3,one-sided,medium,"Broad SutroVax audits of records, facilities and subcontractors, including for-cause audits on short notice; operational burden; truncated."
+T030,2,mutual,high,Mutual 12-month automatic extensions unless either party gives 65 days' notice; a deadline to track.
+T031,1,unclear,medium,"Optional shipment insurance arranged on request; parties redacted, so can't tell who bears it; little exposure."
+T032,3,one-sided,medium,"Distributor can't assign without Principal's consent; no reasonableness standard, which could impede sale of Distributor's business."
+T033,4,one-sided,medium,"All IP during the project owned by VAL, not just deliverables; developer's turnover conditioned on VAL's obligations."
+T034,2,mutual,high,Mutual 12-month automatic extensions unless either party gives 65 days' notice; a deadline to track.
+T035,1,mutual,high,"Mutual insurance at commercially reasonable levels, with certificates and cancellation notice; standard and balanced."
+T036,2,one-sided,medium,"FUSION's testing, inspection and records-review rights over CPDC; typical supply quality and financial audit burden; truncated."
+T037,2,neutral,high,"Annual continuance needs approval by independent trustees under the 1940 Act; regulatory standard, but renewal uncertain each year."
+T038,3,one-sided,high,Six-month category exclusivity bars competing frozen-handheld sponsors across Canada; time-limited but broad competitor list.
+T039,2,one-sided,high,"Customer may audit quality procedures on three business days' notice, with reasonable assistance; scope limited to quality."
+T040,4,one-sided,medium,Broad present assignment of all Work Product and work in progress to Bank of America; text cut off by stray pasted command.
+T041,4,one-sided,high,"Distributor barred from competing during the term and two years after, across broad functional areas and future enhancements."
+T042,2,mutual,high,Either party may terminate on 30 days' notice within a five-year cap; a party in default cannot terminate.
+T043,2,mutual,medium,"Licence personal to Supplier; Supplier may assign on sale of its business, Customer needs consent; slightly asymmetric."
+T044,3,one-sided,medium,"Work-for-hire and present assignment to Sonos, binding subcontractors too; pre-existing IAC property excluded, limiting the scope."
+T045,4,one-sided,medium,"Perpetual, exclusive, royalty-free, sublicensable licence to Roche plus FMI exclusivity restricting third parties; terms redacted, text cut off."
+T046,2,mutual,medium,"Mutual consent needed, with exceptions for affiliates and sale of the business; assignee must assume obligations and take Other Agreements; truncated."
+T047,3,one-sided,medium,"Auto-renews yearly with unspecified fee adjustments; only Licensee can give non-renewal notice, 30 days ahead."
+T048,4,one-sided,medium,"Exclusive licence even against Bioeq, extending to improvements; Licensee grants a trademark licence back to Bioeq after certain terminations."
+T049,3,one-sided,medium,"Agency insurance on terms MICOA must accept; supplying policies is a precondition to all rights, including earned commissions."
+T050,3,mutual,high,"Five-year term then two-year auto-renewals; six months' notice needed, so lock-in is easy to miss; text cut off."
+T051,2,one-sided,medium,"Company carries a 'reasonable' amount of product liability cover naming Distributor; vague amount, only reasonable efforts on non-cancellation."
+T052,3,one-sided,medium,Developments assigned to Corio unless Commerce One 'supports' them ongoing; that ambiguous trigger decides ownership.
+T053,2,one-sided,medium,"Exclusive data licence and right of reference to ArTara, but limited to the Project and regulatory filings."
+T054,3,mutual,medium,"Mutual assignment limits with standard M&A exceptions, but Bioeq may terminate if assigned to a Competitor; Licensee may subcontract freely."
+T055,2,mutual,high,Independent-accountant audit of billings capped at once yearly within two years; interference wording appears to name the wrong party.
+T056,4,one-sided,medium,SERVICERS may terminate on any change of control of ISO; ISO must notify within three business days; affects deal value.
+T057,3,one-sided,medium,"Papa John's needs ABG approval before subcontracting any work, even photographers or ad agencies; operational bottleneck."
+T058,2,mutual,medium,Ends unless either party elects renewal 30 days ahead; wording ambiguous about whether it ends before expiry.
+T059,2,mutual,medium,"Change of control and mergers not treated as assignment; deal-friendly, but counterparty gets no say over new owners."
+T060,2,mutual,high,Mutual one-year auto-renewal; 60-day non-renewal notice is a calendar item to track.
+T061,4,one-sided,medium,"Exclusive licence to Vyera, but Vyera grants an irrevocable, royalty-free, transferable grant-back of Inventions to CytoDyn; truncated."
+T062,3,unclear,medium,"Auto-renewal needs six months' notice, which is long and easy to miss; text doesn't say who may give notice."
+T063,3,one-sided,medium,"SERVICERS, auditors and bank regulators may inspect ISO's premises and books, plus annual and quarterly financials; at SERVICERS' expense."
+T064,2,one-sided,low,"Supplier must report change of control within 15 days; consequences redacted, so impact can't be judged."
+T065,3,one-sided,medium,"Franchisee insurance in amounts franchisor sets from time to time, with rated carriers; a precondition to opening; truncated."
+T066,4,one-sided,medium,"Damages equal the unpaid capital contribution or outstanding obligations, whichever is less; effectively full loan exposure to Investor."
+T067,3,one-sided,high,Surgical barred during the term from competing arrangements or selling competing third-party products; ends with the term.
+T068,4,one-sided,medium,"For falsification or redacted triggers, Ono may drop diligence obligations and cut royalties permanently; rates redacted."
+T069,3,one-sided,medium,"Developer alone may terminate on just two weeks' notice, leaving VAL exposed; short fragment."
+T070,2,mutual,high,No fixed term; either party may terminate on 30 days' notice.
+T071,3,mutual,medium,Non-affected party may terminate on a change of control with six months' notice; Kitov changes expressly count as assignment.
+T072,2,mutual,low,"Mutual damages exclusion, but both the carve-out and the excluded damages are redacted; too little text to judge."
+T073,3,mutual,medium,More than three failures a year triggers a 5× yield charge per shipment; 'penalty' wording may hurt enforceability.
+T074,1,neutral,high,Fully paid licence limited to manufacturing for Kitov during the term; narrow and purpose-bound.
+T075,1,one-sided,high,"Records examined at the University, in business hours, at mutually agreeable times; minimal burden."
+T076,4,one-sided,high,"Broad work-for-hire plus present assignment of all IP rights to Imprimis, with further-assurance obligations on Surgical."
+T077,3,mutual,medium,"Mutual exclusion carves out Article 9 breaches, indemnities, gross negligence and wilful misconduct, leaving those uncapped."
+T078,2,mutual,high,Either party may terminate on 60 days' notice; ends automatically if the related Distribution Agreement ends.
+T079,3,one-sided,high,Distributor may not handle competing products in the Territory during the term without Principal's acceptance.
+T080,2,one-sided,medium,"Two-year bar on Dassault, narrowly limited to ACIS-based web services similar to the Co-Branded Service."
