@@ -1,0 +1,112 @@
+{
+  "plan": "docs/classifier_experiment_plan.md",
+  "tune_contracts": 66,
+  "categories_scored": 41,
+  "step1_weight": {
+    "weights_chosen_per_fold": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.1
+    ],
+    "weight_on_all_tune": 0.5,
+    "heldout_macro_ap_procedure": 0.7652089866452597,
+    "heldout_macro_ap_w0": 0.7678282442865766,
+    "procedure_minus_w0": {
+      "difference": -0.0026192576413168744,
+      "ci95": [
+        -0.016571078294267717,
+        0.012699118387976084
+      ],
+      "above_zero": false
+    },
+    "adopted": 0.0
+  },
+  "step2_cutoff_rule": {
+    "heldout_by_rule": {
+      "chunk_best_f1": {
+        "macro_f1": 0.6519684660431209,
+        "risk_macro_f1": 0.6934509305702644,
+        "micro_precision": 0.789587852494577,
+        "micro_recall": 0.8179775280898877,
+        "flags": 922,
+        "vs_chunk_best_f1": {
+          "difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "above_zero": false
+        }
+      },
+      "contract_best_f1": {
+        "macro_f1": 0.6760753985548827,
+        "risk_macro_f1": 0.7288100721217768,
+        "micro_precision": 0.8125,
+        "micro_recall": 0.8471910112359551,
+        "flags": 928,
+        "vs_chunk_best_f1": {
+          "difference": 0.02410693251176188,
+          "ci95": [
+            0.0037031608489986184,
+            0.05070035079264338
+          ],
+          "above_zero": true
+        }
+      },
+      "contract_recall_80": {
+        "macro_f1": 0.6512299686891929,
+        "risk_macro_f1": 0.7150645275390347,
+        "micro_precision": 0.7312169312169312,
+        "micro_recall": 0.7764044943820225,
+        "flags": 945,
+        "vs_chunk_best_f1": {
+          "difference": -0.0007384973539279471,
+          "ci95": [
+            -0.028253890229973617,
+            0.035791973405016345
+          ],
+          "above_zero": false
+        }
+      }
+    },
+    "best_by_macro_f1": "contract_best_f1",
+    "adopted": "contract_best_f1"
+  },
+  "adopted": {
+    "weight": 0.0,
+    "rule": "contract_best_f1",
+    "is_current_setup": false
+  },
+  "validation_once": {
+    "current": {
+      "weight": 0.0,
+      "rule": "chunk_best_f1",
+      "macro_ap": 0.7726144705619553,
+      "macro_f1": 0.7036110525168178,
+      "risk_macro_f1": 0.7220643560882579,
+      "micro_precision": 0.782307025151778,
+      "micro_recall": 0.833641404805915,
+      "flags": 1153
+    },
+    "adopted": {
+      "weight": 0.0,
+      "rule": "contract_best_f1",
+      "macro_ap": 0.7726144705619553,
+      "macro_f1": 0.6945367417821057,
+      "risk_macro_f1": 0.7334702787491585,
+      "micro_precision": 0.8056265984654731,
+      "micro_recall": 0.8733826247689463,
+      "flags": 1173
+    },
+    "adopted_minus_current_macro_f1": {
+      "difference": -0.009074310734712099,
+      "ci95": [
+        -0.026532685239465795,
+        0.029769141447241583
+      ],
+      "above_zero": false
+    }
+  }
+}
