@@ -126,4 +126,4 @@ Fill these in, date them and commit them **before** the tune scores are opened. 
       (still unknown).
 - [x] `agreement` on both sets, then `apply` on tune, then rules v2 written into `risk_rules.py`.
 - [x] One evaluation on validation (section 5).
-- [ ] Regenerate the outputs that used v1 weights (see `results/rule_recalibration/README.md`).
+- [x] Outputs regenerated with v2 (see `results/rule_recalibration/README.md`); nothing else re-tuned.

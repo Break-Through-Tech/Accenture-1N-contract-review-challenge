@@ -66,7 +66,7 @@ well below their table weight: Uncapped Liability, Renewal Term, IP Ownership As
 **Why:** the category weight sets most scores (41 of 76 clauses end exactly at it), and the weights score
 how bad a category *can* be, while the annotators scored the clause in front of them. On **train**, 89% of
 Uncapped Liability gold clauses contain exception or carve-out wording, many of them ordinary carve-outs
-from a liability cap, yet the rules give 56 of 57 a 5. A recalibration therefore has to start by defining
+from a liability cap, yet the v1 rules gave 56 of 57 a 5. A recalibration therefore has to start by defining
 what is scored and for which party (`docs/rule_recalibration_plan.md`).
 
 **What doesn't help:**
@@ -88,13 +88,14 @@ confirmed, these numbers show agreement with those files, not proven human judgm
 - **All 82 contracts ran cleanly.** They range from about 1,000 to 233,000 characters (1 to 104 chunks)
   and took 0.3–8 s each without a GPU. The largest chunk is 752 model tokens, within the 768 limit.
 - **All 82 match #32's saved predictions row for row**, so the pipeline reproduces the evidence stage exactly.
-- **Priorities:** 16 Review first, 63 Normal, 3 Low. 38 contracts get "No limitation of liability found —
+- **Priorities (rules v2):** 6 Review first, 67 Normal, 9 Low (16 / 63 / 3 with the v1 weights). 38 contracts get "No limitation of liability found —
   check". The "Renewal found but no notice period" flag is no longer raised from model output (below).
 - **Effect of classifier errors on the queue.** Running the same triage on the gold spans of the same
-  contracts gives risk points that correlate 0.77 (Spearman) with the model-based ones. 70 of 82
-  contracts get the same priority, and the model puts 13 of the 17 gold Review-first contracts in Review
-  first, with 3 extra (`gold_vs_model_contracts.csv`). Before unconfirmed clauses stopped being scored
-  from their fallback sentence, it was 72 of 82 with 1 extra. The choice was made on tune, where the two
+  contracts gives risk points that correlate 0.82 (Spearman) with the model-based ones. 66 of 82
+  contracts get the same priority, and the model puts 5 of the 11 gold Review-first contracts in Review
+  first, with 1 extra (`gold_vs_model_contracts.csv`). With the v1 weights it was 0.77, 70 of 82, and 13 of
+  17 with 3 extra. Before unconfirmed clauses stopped being scored from their fallback sentence (v1), it was
+  72 of 82 with 1 extra. The choice was made on tune, where the two
   were about even (`docs/contract_scoring.md`), and isn't changed on the strength of validation.
 
 **Failures found and fixed while doing this:**
@@ -149,8 +150,8 @@ The top-ranked validation contract's report, with its clause table and evidence,
 - **Contracts without a liability cap rank low.** They have fewer risky clause types overall. The
   "Not found" flag keeps them out of Low, but doesn't raise them (`docs/contract_scoring.md`).
 - **The priority partly measures contract length.** Risk points are summed, so contracts with more clause
-  types score higher: on train + tune gold, points correlate 0.59 with length and 0.84 with the number of
-  clause types found.
+  types score higher: on train + tune gold, points correlate 0.58 with length and 0.80 with the number of
+  clause types found (rules v2).
 - **The "Renewal found but no notice period" flag isn't raised from model output.** It was wrong 14 of 19
   times on tune (and 11 of 13 on validation), because the classifier rarely finds a separate notice-period
   clause. Dropping it was chosen on tune and changed no priority; real cases now go unflagged. The "no

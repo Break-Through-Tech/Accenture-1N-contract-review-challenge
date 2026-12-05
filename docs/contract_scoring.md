@@ -48,16 +48,20 @@ The comparison is in `results/contract_scoring/method_comparison.csv`.
 
 | Priority | Rule | Train + tune gold contracts |
 |---|---|---|
-| **Review first** | 8 or more risk points (about four High clauses' worth) | 69 (21%) |
-| **Normal** | Everything else | 236 (72%) |
-| **Low** | At most 1 risk point, no High clause, and no missing protection | 21 (6%) |
+| **Review first** | 8 or more risk points (about four High clauses' worth) | 27 (8%) |
+| **Normal** | Everything else | 262 (80%) |
+| **Low** | At most 1 risk point, no High clause, and no missing protection | 37 (11%) |
+
+Counts use rules v2 (`docs/risk_factors.md`). With the v1 weights they were 69 / 236 / 21.
 
 - **Missing protections keep a contract out of Low.** This is how the issue's "include risks from missing
   clauses" is handled without breaking the table's rule that missing clauses add no risk score. A contract
   missing a liability cap, or a renewal clause without a notice period, gets no extra points but still
-  needs a reviewer to check it, so it's never Low. Without this rule, 82 contracts (25%) would be Low instead of 21.
-- The 8-point line was set on train + tune gold, where it puts about a fifth of contracts in Review first.
-  It's a constant (`REVIEW_FIRST_MIN_POINTS`) so #37 and the team can move it.
+  needs a reviewer to check it, so it's never Low. Without this rule, 115 contracts (35%) would be Low instead of 37.
+- The 8-point line was set on train + tune gold with the v1 weights, where it put about a fifth of contracts
+  in Review first. With rules v2 it puts 8% there. It was **not** moved to bring back a fifth: that would
+  tune a cut-off to a target share rather than to evidence. It's a constant (`REVIEW_FIRST_MIN_POINTS`), so
+  the team can move it if a different queue size is wanted.
 - Contracts are ranked by priority, then risk points. Ties go to more High clauses, then a higher top
   score, then contract id, so the ranking is the same every run.
 
@@ -135,13 +139,13 @@ text. The confidence is shown next to every score, so the reviewer can see which
 `weight_sensitivity_train_tune_gold.csv`. Nothing was changed because of these results.
 
 - **The priority partly measures how long and broad a contract is.** On train + tune gold, risk points
-  correlate 0.59 with contract length and 0.84 with the number of clause types found. The median
-  Review-first contract has 70,561 characters, against 25,242 for Normal. That follows from summing points:
+  correlate 0.58 with contract length and 0.80 with the number of clause types found (0.59 and 0.84 with
+  the v1 weights). The median Review-first contract has 119,252 characters, against 29,635 for Normal. That follows from summing points:
   more clause types, more points.
 - **No single weight drives the queue.** Moving any one category weight by ±1 changes the priority of at
-  most 20 of the 326 train + tune contracts (6%); Renewal Term and Exclusivity matter most. Lowering
-  Uncapped Liability from 5 to 4 changes only 4, so fixing the most over-rated weight alone won't reshuffle
-  the queue much.
+  most 17 of the 326 train + tune contracts (5%); Anti-Assignment, Renewal Term and Exclusivity matter most.
+  Moving Uncapped Liability (now 3) by ±1 changes 5–11. These describe the rules; no weight was changed
+  because of them.
 - **The "renewal but no notice period" flag was mostly wrong, so it's no longer raised from model
   output.** The classifier rarely finds a separate notice-period clause, often because the notice sits
   inside the renewal sentence. On tune, the flag was wrong 14 of 19 times and missed 5 of 10 real cases.

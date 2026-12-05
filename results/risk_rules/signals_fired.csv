@@ -1,5 +1,5 @@
 split,category,signal,direction,reason,times_fired,share_of_clauses
-train,Uncapped Liability,(rule: clause found),base,base weight 5,57,1.0
+train,Uncapped Liability,(rule: clause found),base,base weight 3,57,1.0
 train,Uncapped Liability,carve_out_indemnification,+,Liability for indemnification is carved out of the cap,29,0.5087719298245614
 train,Uncapped Liability,carve_out_confidentiality,+,Liability for confidentiality breaches is carved out of the cap,21,0.3684210526315789
 train,Uncapped Liability,carve_out_ip,+,Liability for IP infringement is carved out of the cap,11,0.19298245614035087
@@ -7,7 +7,7 @@ train,Uncapped Liability,carve_out_data,+,Liability for data breaches is carved 
 train,Uncapped Liability,unlimited_wording,+,Says the limit does not apply or liability is unlimited,2,0.03508771929824561
 train,Uncapped Liability,only_narrow_carve_outs,-,"Carve-outs limited to fraud, gross negligence or wilful misconduct",1,0.017543859649122806
 train,Uncapped Liability,super_cap,-,"Uses a higher ""super cap"" instead of no cap",0,0.0
-train,Change Of Control,(rule: clause found),base,base weight 4,66,1.0
+train,Change Of Control,(rule: clause found),base,base weight 3,66,1.0
 train,Change Of Control,sole_discretion,+,Counterparty may act at its sole discretion,5,0.07575757575757576
 train,Change Of Control,indirect_trigger,+,Indirect ownership changes also trigger it,5,0.07575757575757576
 train,Change Of Control,clawback_or_acceleration,+,Clawback or accelerated payment on change of control,0,0.0
@@ -19,7 +19,7 @@ train,Anti-Assignment,operation_of_law_or_merger,+,Also covers transfers by oper
 train,Anti-Assignment,consent_at_discretion,+,Consent is at the counterparty's discretion,9,0.046875
 train,Anti-Assignment,reasonable_consent,-,Consent not to be unreasonably withheld,49,0.2552083333333333
 train,Anti-Assignment,affiliate_or_successor_exception,-,Exception for affiliates or successors (including a buyer in a merger or sale),57,0.296875
-train,Non-Compete,(rule: clause found),base,base weight 4,66,1.0
+train,Non-Compete,(rule: clause found),base,base weight 3,66,1.0
 train,Non-Compete,broad_scope,+,Broad scope (any competing or similar business),24,0.36363636363636365
 train,Non-Compete,long_duration,+,Long duration (2 years or more),6,0.09090909090909091
 train,Non-Compete,wide_geography,+,Wide or worldwide geography,2,0.030303030303030304
@@ -30,12 +30,12 @@ train,Exclusivity,requirements_or_sole_source,+,Covers all requirements or makes
 train,Exclusivity,survives_termination,+,Continues after the contract ends,2,0.020833333333333332
 train,Exclusivity,mutual,-,Mutual commitment,1,0.010416666666666666
 train,Exclusivity,limited_territory,-,Limited to a defined territory,26,0.2708333333333333
-train,Termination For Convenience,(rule: clause found),base,base weight 3,88,1.0
+train,Termination For Convenience,(rule: clause found),base,base weight 2,88,1.0
 train,Termination For Convenience,short_notice,+,Short notice (30 days or less),17,0.19318181818181818
 train,Termination For Convenience,mutual,-,Both parties have the right,26,0.29545454545454547
 train,Termination For Convenience,long_notice,-,Long notice (90 days or more),33,0.375
 train,Termination For Convenience,termination_fee,-,A termination fee is payable,3,0.03409090909090909
-train,Renewal Term,(rule: clause found),base,base weight 3,100,1.0
+train,Renewal Term,(rule: clause found),base,base weight 2,100,1.0
 train,Renewal Term,automatic_renewal,+,Renews automatically for further terms,68,0.68
 train,Renewal Term,unilateral_renewal,+,Only one party holds the renewal right,4,0.04
 train,Renewal Term,mutual_agreement,-,Renewal requires both parties' agreement,6,0.06

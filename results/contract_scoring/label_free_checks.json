@@ -3,19 +3,9 @@
     "contracts": 326,
     "most_influential": [
       {
-        "category": "Exclusivity",
-        "step": -1,
-        "contracts_changing_priority": 20
-      },
-      {
-        "category": "Renewal Term",
-        "step": -1,
-        "contracts_changing_priority": 20
-      },
-      {
-        "category": "Termination For Convenience",
+        "category": "Anti-Assignment",
         "step": 1,
-        "contracts_changing_priority": 18
+        "contracts_changing_priority": 17
       },
       {
         "category": "Renewal Term",
@@ -23,25 +13,35 @@
         "contracts_changing_priority": 15
       },
       {
-        "category": "Anti-Assignment",
-        "step": 1,
+        "category": "Exclusivity",
+        "step": -1,
         "contracts_changing_priority": 14
+      },
+      {
+        "category": "Insurance",
+        "step": 1,
+        "contracts_changing_priority": 13
+      },
+      {
+        "category": "Change Of Control",
+        "step": 1,
+        "contracts_changing_priority": 13
       }
     ]
   },
   "length_confound_train_tune_gold": {
     "contracts": 326,
-    "spearman_points_vs_characters": 0.5940180569301806,
-    "spearman_points_vs_categories_found": 0.8414670729084277,
+    "spearman_points_vs_characters": 0.5757483997707505,
+    "spearman_points_vs_categories_found": 0.8024830912175003,
     "median_characters_by_priority": {
-      "Review first": 70561,
-      "Normal": 25242,
-      "Low": 30075
+      "Review first": 119252,
+      "Normal": 29635,
+      "Low": 30568
     },
     "priority_counts": {
-      "Review first": 69,
-      "Normal": 236,
-      "Low": 21
+      "Review first": 27,
+      "Normal": 262,
+      "Low": 37
     }
   },
   "missing_protection_flags_validation": {

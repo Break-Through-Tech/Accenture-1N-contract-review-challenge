@@ -44,18 +44,18 @@ pre-registered rule drops them only if the whole interval favours weight-only.
 
 Per the plan, nothing is changed after this evaluation.
 
-## Outputs still on v1 weights (regenerate)
+## Outputs regenerated with rules v2
 
-These were written before rules v2 and still show v1 scores. Rerun, from the repository root:
+`results/risk_rules/`, `results/contract_scoring/` (including `label_free_checks.json`),
+`results/triage_pipeline/validation/` and `results/clause_confidence/` were rerun with the v2 weights, and
+the numbers quoted in `docs/contract_scoring.md` and `docs/november_review.md` updated. The demo computes
+its data when it starts, so it uses v2 automatically. `results/rule_validation/` (#37) and
+`results/risk_validation/` (#36) stay as they are: they document v1.
 
-| Output | Command |
-|---|---|
-| `results/risk_rules/` | `python notebooks/risk_rules.py` |
-| `results/contract_scoring/` | `python notebooks/contract_scoring.py`, then `python notebooks/contract_level_checks.py` |
-| `results/triage_pipeline/validation/` | `python notebooks/triage_pipeline.py --all-val` |
-| `results/clause_confidence/` | `python notebooks/clause_confidence.py` |
-| Demo data | follow `docs/demo.md` |
-
-`results/rule_validation/` (#37) and `results/risk_validation/` (#36) stay as they are: they document v1.
-The numbers quoted in `docs/contract_scoring.md`, `docs/triage_pipeline.md`, `docs/demo.md` and
-`docs/november_review.md` are v1 numbers until those outputs are regenerated.
+Nothing else was re-tuned after the weights changed:
+- **Review-first cut-off (8 points):** now puts 8% of train + tune contracts in Review first, not a fifth.
+  It wasn't moved to restore a target share.
+- **Unconfirmed-clause policy:** still base weight. Under v2 the tune comparison favours scoring the fallback
+  text by a small margin (Spearman 0.905 vs 0.899) on only 6 gold Review-first contracts.
+- **Validation:** the model's queue now matches the gold queue for 66 of 82 contracts (70 with v1). It's
+  reported, not acted on.

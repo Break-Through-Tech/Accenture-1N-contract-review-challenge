@@ -58,9 +58,11 @@ HIGH_MIN, MEDIUM_MIN = 0.90, 0.60               # confidence label cut-offs on t
 # (10 errors vs 13-19) and changed no tune priority. Gold-span scoring keeps the flag (risk_rules).
 MODEL_DROPPED_FLAGS = (R.FLAG_RENEWAL_NO_NOTICE,)
 POLICIES = ("score_fallback_text", "base_weight", "confirmed_only", "confidence_weighted")
-# Chosen on tune (results/clause_confidence/policy_comparison_tune.csv): unconfirmed clauses count in full at
-# their base weight. Dropping them found 1 of 14 gold Review-first contracts, and weighting them by confidence
-# found 6; base weight found 11, the same as scoring the fallback sentence, without reading unrelated text.
+# Chosen on tune with the v1 weights: unconfirmed clauses count in full at their base weight. Dropping them
+# found 1 of 14 gold Review-first contracts, and weighting them by confidence found 6; base weight found 11, the
+# same as scoring the fallback sentence, without reading unrelated text. Under rules v2 the comparison
+# (results/clause_confidence/policy_comparison_tune.csv) has only 6 gold Review-first contracts and the policies
+# are close (Spearman 0.90 vs 0.91); the choice wasn't re-opened, to avoid re-tuning on small differences.
 UNCONFIRMED_POLICY = "base_weight"
 
 
