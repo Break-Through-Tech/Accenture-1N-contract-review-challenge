@@ -35,7 +35,7 @@ class SampleTests(unittest.TestCase):
     def test_committed_sheets_show_no_rule_output(self):
         for name in RC.SETS:
             sheet = pd.read_csv(RC.ANNOTATION_DIR / name / V.TEMPLATE_FILE, encoding=V.ENCODING)
-            self.assertEqual(list(sheet.columns), RC.SHEET_COLUMNS + RC.ANSWER_COLUMNS)
+            self.assertEqual(list(sheet.columns), RC.SHEET_COLUMNS)
 
     def test_overlap_renumbers_old_clauses(self):
         old = V.read_sample(V.ANNOTATION_DIR)
@@ -47,9 +47,8 @@ class SampleTests(unittest.TestCase):
 
 class AgreementTests(unittest.TestCase):
     def _write(self, folder, name, scores, favours="mutual"):
-        pd.DataFrame({"clause_id": list(scores), "category": "Audit Rights", "clause_text": "x",
-                      "risk_score": list(scores.values()), "favours": favours, "notes": ""}) \
-            .to_csv(folder / f"annotator_{name}.csv", index=False, encoding=V.ENCODING)
+        pd.DataFrame({"id": list(scores), "score": list(scores.values()), "favours": favours,
+                      "confidence": "high", "reason": "x"}).to_csv(folder / f"ai_{name}.csv", index=False)
 
     def test_reads_checks_and_measures_repeats(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -58,16 +57,32 @@ class AgreementTests(unittest.TestCase):
             self._write(folder, "a", {"T1": 1, "T2": 4, "T3": 1})
             self._write(folder, "b", {"T1": 2, "T2": 5, "T3": 3})
             self._write(folder, "c", {"T1": 1, "T2": 5, "T3": 1})
-            scores = RC.read_answers(folder, ids)
+            scores = RC.read_answers(folder, ids, known_models=["a", "b", "c"])
             self.assertEqual(list(scores.columns), ["a", "b", "c"])
             repeats = RC.self_consistency(scores, pd.Series([None, None, "T1"], index=ids))
             self.assertEqual(repeats["exact"].to_dict(), {"a": 1.0, "b": 0.0, "c": 1.0})
+            with self.assertRaises(AssertionError):                        # not in models.csv
+                RC.read_answers(folder, ids, known_models=["a", "b"])
             self._write(folder, "c", {"T1": 1, "T2": 6, "T3": 1})
             with self.assertRaises(AssertionError):
                 RC.read_answers(folder, ids)
             self._write(folder, "c", {"T1": 1, "T2": 5, "T3": 1}, favours="ours")
             with self.assertRaises(AssertionError):
                 RC.read_answers(folder, ids)
+
+
+class PromptTests(unittest.TestCase):
+    def test_parts_fit_the_paste_limit_and_keep_every_clause_once(self):
+        sheet = pd.read_csv(RC.ANNOTATION_DIR / "tune" / V.TEMPLATE_FILE, encoding=V.ENCODING, keep_default_na=False)
+        header = (RC.ANNOTATION_DIR / RC.PROMPT_HEADER).read_text(encoding="utf-8")
+        examples = RC.render_examples(pd.read_csv(RC.ANNOTATION_DIR / RC.WORKED_EXAMPLES, encoding=V.ENCODING,
+                                                  keep_default_na=False))
+        parts = RC.build_prompts(sheet, header, examples)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(len(p) <= RC.MAX_PROMPT_CHARS for p in parts))
+        ids = [i for p in parts for i in sheet["clause_id"] if f"\n{i}," in p]
+        self.assertEqual(sorted(ids), sorted(sheet["clause_id"]))
+        self.assertTrue(all(header.strip() in p and "Worked examples" in p for p in parts))
 
 
 class RecalibrationTests(unittest.TestCase):

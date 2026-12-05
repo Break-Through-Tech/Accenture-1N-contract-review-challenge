@@ -1,9 +1,11 @@
-"""Blind re-annotation and the pre-registered recalibration of the risk rules (docs/rule_recalibration_plan.md).
+"""Blind re-scoring by several AI models and the pre-registered recalibration of the risk rules
+(docs/rule_recalibration_plan.md). The annotators are AI models, not people.
 
-Three steps, run from the repository root:
+Run from the repository root:
 
-    python notebooks/rule_recalibration.py sample      # write the blank annotation sheets (once)
-    python notebooks/rule_recalibration.py agreement   # after everyone hands in: annotators vs each other only
+    python notebooks/rule_recalibration.py sample      # write the clause sheets (once)
+    python notebooks/rule_recalibration.py prompt      # write the prompts to paste into each model
+    python notebooks/rule_recalibration.py agreement   # models vs each other only (no rule scores)
     python notebooks/rule_recalibration.py apply       # section 4 of the plan, on tune only
 
 ``sample`` writes two sets to ``data/annotations_v2/``:
@@ -13,7 +15,9 @@ Three steps, run from the repository root:
 - ``overlap/``: 26 of the 76 #36 validation clauses (2 per category), re-scored blind. Used once, in the final
   evaluation (plan section 5), to check the old #36 files against blind people.
 
-``agreement`` never reads rule scores. ``apply`` proposes rules v2 (new weights; keep or drop the text
+Each model's answer is saved, exactly as returned, as ``data/annotations_v2/<set>/ai_<name>.csv``, and
+listed in ``data/annotations_v2/models.csv`` (name, model, version, run_date). ``agreement`` never reads rule
+scores. ``apply`` proposes rules v2 (new weights; keep or drop the text
 signals) and writes them to ``results/rule_recalibration/proposed_rules_v2.json``. It does **not** change
 ``risk_rules.py``: freezing rules v2 is a team decision, after the plan's section 4 is signed off.
 ``test.json`` is never read.
@@ -51,8 +55,14 @@ OVERLAP_PER_CATEGORY = 2
 
 PRIOR_STRENGTH = 4             # plan section 4: k, fixed before any tune score is seen
 FAVOURS = ("one-sided", "mutual", "neutral", "unclear")
+AI_GLOB = "ai_*.csv"
+MIN_MODELS = 3
+MODELS_FILE = "models.csv"
+MODEL_COLUMNS = ["name", "model", "version", "run_date"]
+PROMPT_HEADER = "prompt_header.md"
+WORKED_EXAMPLES = "worked_examples.csv"
+MAX_PROMPT_CHARS = 45_000        # some chat tools refuse pastes over 50,000 characters
 SHEET_COLUMNS = ["clause_id", "category", "clause_text"]
-ANSWER_COLUMNS = ["risk_score", "favours", "notes"]
 KEY_COLUMNS = ["clause_id", "contract_id", "category", "rule_score_v1", "signal_fired", "repeat_of"]
 
 
@@ -135,13 +145,12 @@ def draw_overlap(old_sample: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
 
 
 def write_set(sheet: pd.DataFrame, key: pd.DataFrame, name: str, annotation_dir: Path, output_dir: Path) -> None:
-    """Blank sheet for annotators in data/, private key (contracts, rule scores) in results/."""
+    """Clause sheet in data/ (no rule output), private key (contracts, rule scores) in results/."""
     folder = annotation_dir / name
     folder.mkdir(parents=True, exist_ok=True)
-    started = sorted(p.name for p in folder.glob(V.ANNOTATOR_GLOB))
-    assert not started, f"{name}: annotations already exist ({', '.join(started)}); redrawing would invalidate them"
-    sheet[SHEET_COLUMNS].assign(**{c: "" for c in ANSWER_COLUMNS}).to_csv(
-        folder / V.TEMPLATE_FILE, index=False, encoding=V.ENCODING)
+    started = sorted(p.name for p in folder.glob(AI_GLOB))
+    assert not started, f"{name}: scores already exist ({', '.join(started)}); redrawing would invalidate them"
+    sheet[SHEET_COLUMNS].to_csv(folder / V.TEMPLATE_FILE, index=False, encoding=V.ENCODING)
     output_dir.mkdir(parents=True, exist_ok=True)
     key.to_csv(output_dir / f"{name}_key.csv", index=False)
 
@@ -159,21 +168,82 @@ def cmd_sample(_args) -> None:
           f"repeats, {tune['contract_id'].nunique()} contracts); overlap: {len(overlap)} clauses")
 
 
+# --------------------------------------------------------------------------- prompts
+
+def render_examples(examples: pd.DataFrame) -> str:
+    lines = ["## Worked examples", "",
+             "These **other** clauses show how the scale is meant to be read. They are not in your list.", ""]
+    for score in range(R.MIN_SCORE, R.MAX_SCORE + 1):
+        for r in examples[examples["score"].astype(int) == score].itertuples():
+            lines += [f"- **Score {score}**, {r.category} ({r.favours}): \"{r.clause_text}\"",
+                      f"  *Why:* {r.reason}", ""]
+    return "\n".join(lines)
+
+
+def build_prompts(sheet: pd.DataFrame, header: str, examples: str, max_chars: int = MAX_PROMPT_CHARS) -> list[str]:
+    """Split the sheet into as few self-contained prompts as fit in ``max_chars`` each, in sheet order."""
+    rows = sheet[SHEET_COLUMNS].rename(columns={"clause_id": "id"})
+    lines = [rows.iloc[[i]].to_csv(index=False, header=False) for i in range(len(rows))]
+    head = rows.iloc[:0].to_csv(index=False)
+    intro = f"{header.rstrip()}\n\n{examples.rstrip()}\n\n## Clauses (CSV: id, category, clause_text)\n\n"
+    budget = max_chars - len(intro) - len(head)
+    assert budget > max(map(len, lines)), "prompt header and examples leave no room for clauses"
+    n_parts = 1
+    while True:                                   # equal-sized parts, so each paste is about the same length
+        size = math.ceil(len(lines) / n_parts)
+        chunks = [lines[i:i + size] for i in range(0, len(lines), size)]
+        if all(sum(map(len, c)) <= budget for c in chunks):
+            break
+        n_parts += 1
+    total = len(chunks)
+    return [intro.replace("## Clauses", f"## Clauses, part {i} of {total}" if total > 1 else "## Clauses")
+            + head + "".join(c) for i, c in enumerate(chunks, 1)]
+
+
+def cmd_prompt(_args) -> None:
+    header = (ANNOTATION_DIR / PROMPT_HEADER).read_text(encoding="utf-8")
+    examples = render_examples(pd.read_csv(ANNOTATION_DIR / WORKED_EXAMPLES, encoding=V.ENCODING,
+                                           keep_default_na=False))
+    for name in SETS:
+        folder = ANNOTATION_DIR / name
+        sheet = pd.read_csv(folder / V.TEMPLATE_FILE, encoding=V.ENCODING, keep_default_na=False)
+        for old in folder.glob("prompt_part*.md"):
+            old.unlink()
+        for i, text in enumerate(build_prompts(sheet, header, examples), 1):
+            (folder / f"prompt_part{i}.md").write_text(text, encoding="utf-8")
+            print(f"{name}/prompt_part{i}.md: {len(text):,} characters")
+
+
 # --------------------------------------------------------------------------- agreement (no rule scores)
 
-def read_answers(folder: Path, clause_ids) -> pd.DataFrame:
-    """One column per annotator (``annotator_<name>.csv``), index clause_id, whole scores 1-5. Checks every file."""
-    paths = sorted(folder.glob(V.ANNOTATOR_GLOB))
-    assert len(paths) >= V.MIN_ANNOTATORS, f"{folder.name}: {len(paths)} annotator files, need {V.MIN_ANNOTATORS}"
+def read_models(annotation_dir: Path = ANNOTATION_DIR) -> pd.DataFrame:
+    models = pd.read_csv(annotation_dir / MODELS_FILE, dtype=str, keep_default_na=False)
+    assert list(models.columns[:4]) == MODEL_COLUMNS, f"{MODELS_FILE} needs columns {MODEL_COLUMNS}"
+    assert models["name"].is_unique and (models[MODEL_COLUMNS] != "").all().all(), f"{MODELS_FILE}: fill in every field"
+    return models.set_index("name")
+
+
+def read_answers(folder: Path, clause_ids, known_models=None) -> pd.DataFrame:
+    """One column per model (``ai_<name>.csv``, the model's CSV as returned), index clause_id, scores 1-5.
+
+    Checks every file: same ids as the sheet, whole scores 1-5, a valid ``favours``, and (if ``known_models``
+    is given) that the model is recorded in models.csv.
+    """
+    paths = sorted(folder.glob(AI_GLOB))
+    assert len(paths) >= MIN_MODELS, f"{folder.name}: {len(paths)} model files, need {MIN_MODELS}"
     scores = {}
     for path in paths:
-        sheet = pd.read_csv(path, encoding=V.ENCODING, dtype=str, keep_default_na=False).set_index("clause_id")
-        name = path.stem.removeprefix("annotator_")
-        assert sorted(sheet.index) == sorted(clause_ids), f"{path.name}: clause ids differ from the template"
-        score = pd.to_numeric(sheet["risk_score"].str.strip(), errors="coerce")
+        name = path.stem.removeprefix("ai_")
+        assert known_models is None or name in known_models, f"{path.name}: add '{name}' to {MODELS_FILE}"
+        answer = pd.read_csv(path, encoding=V.ENCODING, dtype=str, keep_default_na=False)
+        answer.columns = answer.columns.str.strip().str.lower()
+        answer = answer.set_index(answer["id"].str.strip())
+        assert answer.index.is_unique and sorted(answer.index) == sorted(clause_ids), \
+            f"{path.name}: clause ids differ from the sheet"
+        score = pd.to_numeric(answer["score"].str.strip(), errors="coerce")
         bad = score.index[~score.isin(range(R.MIN_SCORE, R.MAX_SCORE + 1))].tolist()
-        assert not bad, f"{path.name}: risk_score must be a whole number 1-5, check {bad[:5]}"
-        favours = sheet["favours"].str.strip().str.lower()
+        assert not bad, f"{path.name}: score must be a whole number 1-5, check {bad[:5]}"
+        favours = answer["favours"].str.strip().str.lower()
         odd = favours.index[~favours.isin(FAVOURS)].tolist()
         assert not odd, f"{path.name}: favours must be one of {FAVOURS}, check {odd[:5]}"
         scores[name] = score.astype(int)
@@ -181,7 +251,7 @@ def read_answers(folder: Path, clause_ids) -> pd.DataFrame:
 
 
 def self_consistency(scores: pd.DataFrame, repeat_of: pd.Series) -> pd.DataFrame:
-    """Per annotator, on the repeated clauses: share scored identically and mean absolute difference."""
+    """Per model, on the repeated clauses: share scored identically and mean absolute difference."""
     pairs = repeat_of.dropna()
     second, first = scores.loc[pairs.index], scores.loc[pairs.values].set_axis(pairs.index)
     return pd.DataFrame({"exact": (second == first).mean(), "mean_abs_diff": (second - first).abs().mean()})
@@ -197,10 +267,11 @@ def pairwise(scores: pd.DataFrame) -> pd.DataFrame:
 def cmd_agreement(args) -> None:
     folder = ANNOTATION_DIR / args.set
     template = pd.read_csv(folder / V.TEMPLATE_FILE, encoding=V.ENCODING, dtype=str)
-    scores = read_answers(folder, template["clause_id"])
+    models = read_models()
+    scores = read_answers(folder, template["clause_id"], models.index)
     out = OUTPUT_DIR / args.set
     out.mkdir(parents=True, exist_ok=True)
-    summary = {"annotators": list(scores.columns)}
+    summary = {"models": models.loc[scores.columns, MODEL_COLUMNS[1:]].to_dict("index")}
     if args.set == "tune":
         repeat_of = pd.read_csv(OUTPUT_DIR / "tune_key.csv").set_index("clause_id")["repeat_of"]
         summary["self_consistency"] = self_consistency(scores, repeat_of).round(3).to_dict("index")
@@ -282,6 +353,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sample").set_defaults(func=cmd_sample)
+    sub.add_parser("prompt").set_defaults(func=cmd_prompt)
     agree = sub.add_parser("agreement")
     agree.add_argument("--set", choices=SETS, default="tune")
     agree.set_defaults(func=cmd_agreement)

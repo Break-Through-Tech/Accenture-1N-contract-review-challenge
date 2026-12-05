@@ -1,13 +1,18 @@
 # Plan: recalibrating the risk rules without overfitting
 
-**Status: proposal for the team; the tooling is ready.** No weights have been changed. The rules stay as they
-are (call them **rules v1**) until the team agrees to this plan. Background: `results/rule_validation/README.md`
-(#37) and the outside-AI reference in `results/rule_validation/llm_reference/`.
+**Status: in progress.** The rules stay as they are (call them **rules v1**) until `apply` has run on the
+tune scores; its result is then written into `risk_rules.py` as rules v2 without a separate approval step.
+Background: `results/rule_validation/README.md` (#37) and the outside-AI reference in
+`results/rule_validation/llm_reference/`.
 
-**Ready to use:** the blind guide (`docs/risk_annotation_guide_v2.md`), the blank tune and overlap sheets
-(`data/annotations_v2/`) and the script for sections 2–4 (`notebooks/rule_recalibration.py`: `sample`,
-`agreement`, `apply`). `apply` only writes a proposal (`results/rule_recalibration/proposed_rules_v2.json`); it
-doesn't edit `risk_rules.py`.
+**The annotators are AI models, not people.** Several different models score the same clauses blind
+(`docs/risk_annotation_guide_v2.md`), and their consensus is the reference. This trades legal judgment for
+speed and consistency: the rules get tuned to how AI models read clauses, and models can share blind spots.
+Every result is labelled as AI-based.
+
+**Ready to use:** the run protocol (`docs/risk_annotation_guide_v2.md`), the prompts and clause sheets
+(`data/annotations_v2/`), and the script (`notebooks/rule_recalibration.py`: `sample`, `prompt`,
+`agreement`, `apply`).
 
 ## Why
 
@@ -31,9 +36,8 @@ Keep the #36 definition, so new scores are comparable with the old reference: **
 clause need a reviewer's attention, for the contract as a whole? A clause that is one-sided in either
 direction needs more than a mutual one."** Don't call it legal risk anywhere; nobody on the team is a lawyer.
 
-*Team decision:* keep "the contract as a whole", or name a party (e.g. "we are the customer")? Naming a
-party is more natural for annotators, but it breaks comparability with the 76 old scores and doesn't match
-CUAD, which doesn't say whose side we're on.
+**Decided:** keep "the contract as a whole". Naming a party would break comparability with the 76 old scores,
+and CUAD doesn't say whose side we're on.
 
 ## 2. Blind annotation protocol (v2)
 
@@ -45,14 +49,15 @@ Changes from `docs/risk_annotation_guide.md`:
 - **Score only.** The bucket is derived from the score (1–2 Low, 3 Medium, 4–5 High), so the two can't drift.
 - **Add a "favours" field:** us / them / mutual / neutral / can't tell, plus a one-line reason. It gives
   labels for a future mutuality signal without inventing one from validation clauses.
-- **Category label:** pilot both ways on 10 **train** clauses. CUAD spans are often fragments that are
-  hard to read without the label, so hiding it may not work. Record the choice.
+- **Category label: shown.** CUAD spans are often fragments that are hard to read without it. The prompt
+  says to use it to understand the text, not as the score.
 - **Order:** random, not grouped by category.
 - **Self-consistency:** about 8 clauses appear twice, far apart, to measure each annotator's consistency.
 - **Independence:**
-  - no LLMs while annotating;
-  - no discussion until everyone has handed in;
-  - annotators ideally didn't write the rules or `docs/risk_factors.md`.
+  - at least 3 different models, ideally from different companies;
+  - each in a fresh chat, without memory or custom instructions, seeing only the prompt;
+  - not the model that chose the worked examples;
+  - answers saved exactly as returned, with the model and version recorded.
 - **Agreement first:** inter-annotator agreement is computed and reported *before* anyone compares with
   the rules.
 
@@ -61,16 +66,12 @@ Changes from `docs/risk_annotation_guide.md`:
 | Set | Clauses | Purpose | Who sees rule outputs |
 |---|---|---|---|
 | **Tune** | 72 (+8 repeats): ~6 per category (Most Favored Nation 2, Liquidated Damages 4: all there are on tune). Within each category, about half where a rule signal fired and half where none did. At most 2 per contract. The same clauses the outside AI scored | Re-set the weights (section 4) | Analysts only, after annotation |
-| **Validation overlap** | 26 of the 76 #36 clauses (2 per category), renumbered, re-scored blind | Do the old files agree with blind people? (answers the provenance question) | Nobody until the end |
-| **Test** *(team decision)* | ~80, same design | The only clean evaluation of rules v2 | Nobody until rules v2 are frozen |
+| **Validation overlap** | 26 of the 76 #36 clauses (2 per category), renumbered, re-scored blind | Do the old files agree with blind models? (bears on the provenance question) | Nobody until the end |
 
-At least 3 annotators, each scoring every clause. At about 1 minute per clause, the tune and overlap sets
-take about 2 hours each.
+At least 3 models, each scoring every clause.
 
-**Test annotations need an explicit team decision.** They mean people reading `test.json` contracts, which
-so far nobody has. Reading text and writing labels isn't leakage; looking at model or rule results on test
-before the final run would be. Without them, rules v2 can only be evaluated on validation, which has
-already been used for diagnostics.
+**Test annotations: not collected.** They would mean reading `test.json`, which stays untouched. Rules v2 is
+evaluated once on validation (section 5).
 
 ## 4. Pre-registered rules
 
@@ -85,7 +86,7 @@ Fill these in, date them and commit them **before** the tune scores are opened. 
   at this sample size.
 - **Cutoffs.** Unchanged (Low 1–2, Medium 3, High 4–5). Moving them didn't matter (#37).
 - **Metrics.** Spearman and quadratic-weighted kappa on 1–5 scores, both with 95% contract-bootstrap
-  intervals, reported next to the annotators' own agreement. Bucket kappa is secondary.
+  intervals, reported next to the models' agreement with each other. Bucket kappa is secondary.
 - **Negation fixes.** Only for bugs shown on **train** examples, logged with the example.
 
 ## 5. Freeze and evaluate once
@@ -107,22 +108,19 @@ Fill these in, date them and commit them **before** the tune scores are opened. 
   tuned to clauses picked *because* they disagree. Regression to the mean then makes it look better
   than it is.
 - **Don't judge a fix on the categories it was aimed at;** judge on tune or test.
-- **Don't let anyone annotate with an LLM** without labelling the file as LLM output.
+- **Don't hand-edit a model's answer.** If it's malformed, ask the model to re-send it.
+- **Don't add or drop a model after seeing how it agrees with the rules.** The model list is fixed when the
+  first `agreement` run is done.
 
-## Launch checklist (before the sheets go out)
+## Checklist
 
-- [ ] Section 4 signed off and dated (it is already written with k = 4).
-- [x] Worked examples in `docs/risk_annotation_guide_v2.md`: 15 **train** clauses, 3 per score level,
-      chosen and scored by an AI model (`data/annotations_v2/worked_examples.csv`).
-- [ ] Category label shown or hidden decided (the sheets show it; hide it by deleting the column if the pilot
-      says so).
-- [ ] At least 3 annotators named, ideally including someone with legal or procurement background.
-
-## Decisions needed from the team
-
-- [ ] Who confirms where the #36 annotation files came from?
-- [ ] Construct: "contract as a whole" (recommended, comparable) or a named party?
-- [ ] Annotators: who, and are they independent of the rules?
-- [ ] Category label shown or hidden (after the train pilot)?
-- [ ] Collect test annotations?
-- [ ] Sign off section 4, with a date, before the tune scores are opened.
+- [x] Construct: "the contract as a whole".
+- [x] Category label shown.
+- [x] Worked examples: 15 **train** clauses, 3 per score level, chosen and scored by an AI model
+      (`data/annotations_v2/worked_examples.csv`).
+- [x] Section 4 fixed (k = 4) before any v2 score was seen.
+- [x] No test annotations.
+- [ ] Run at least 3 models on tune and overlap, record them in `data/annotations_v2/models.csv`.
+- [ ] Record which model scored `results/rule_validation/llm_reference/` and which chose the worked examples.
+- [ ] `agreement` on both sets, then `apply` on tune, then write rules v2 into `risk_rules.py`.
+- [ ] One evaluation on validation (section 5).

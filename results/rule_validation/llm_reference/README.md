@@ -56,6 +56,5 @@ Reproduce: `python results/rule_validation/llm_reference/analyse.py`
 Two independent references (#36 on validation, this AI on tune) both put the rules at about 0.3, while each
 reference is consistent with itself. So the weak agreement comes mostly from the rules: the score is in effect
 the category weight, and some weights look too high for what the clauses usually say. **No weights were
-changed.** These scores feed the team discussion in `docs/rule_recalibration_plan.md`. Rules v2 is set from
-blind human scores on these same tune clauses (`data/annotations_v2/tune/`), so the AI and people can be
-compared on identical text.
+changed.** See `docs/rule_recalibration_plan.md`. Rules v2 is set from
+the consensus of several AI models scoring these same tune clauses blind (`data/annotations_v2/tune/`).
