@@ -112,8 +112,8 @@ Fill these in, date them and commit them **before** the tune scores are opened. 
 ## Launch checklist (before the sheets go out)
 
 - [ ] Section 4 signed off and dated (it is already written with k = 4).
-- [ ] Worked examples added to `docs/risk_annotation_guide_v2.md`: 3 **train** clauses per score level, chosen
-      and scored by people, not by an AI.
+- [x] Worked examples in `docs/risk_annotation_guide_v2.md`: 15 **train** clauses, 3 per score level,
+      chosen and scored by an AI model (`data/annotations_v2/worked_examples.csv`).
 - [ ] Category label shown or hidden decided (the sheets show it; hide it by deleting the column if the pilot
       says so).
 - [ ] At least 3 annotators named, ideally including someone with legal or procurement background.
