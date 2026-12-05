@@ -1,12 +1,21 @@
 # Plan: recalibrating the risk rules without overfitting
 
-**Status: proposal for the team.** Nothing here has been run. The rules stay as they are (call them
-**rules v1**) until the team agrees to this plan. Background: `results/rule_validation/README.md` (#37).
+**Status: proposal for the team; the tooling is ready.** No weights have been changed. The rules stay as they
+are (call them **rules v1**) until the team agrees to this plan. Background: `results/rule_validation/README.md`
+(#37) and the outside-AI reference in `results/rule_validation/llm_reference/`.
+
+**Ready to use:** the blind guide (`docs/risk_annotation_guide_v2.md`), the blank tune and overlap sheets
+(`data/annotations_v2/`) and the script for sections 2–4 (`notebooks/rule_recalibration.py`: `sample`,
+`agreement`, `apply`). `apply` only writes a proposal (`results/rule_recalibration/proposed_rules_v2.json`); it
+doesn't edit `risk_rules.py`.
 
 ## Why
 
 The rules agree only weakly with the #36 reference (Spearman 0.27, 95% CI 0.03–0.52, resampling contracts).
-Two causes stand out, and neither can be fixed by tuning on the 76 validation clauses:
+An outside AI model, scoring 72 **tune** clauses blind, gives almost the same picture: Spearman 0.29
+(0.08–0.50), with signals adding nothing measurable over the category weight, while the AI was fully
+self-consistent on repeats. Two independent references agreeing on ~0.3 points at the rules, not the
+references. Two causes stand out, and neither can be fixed by tuning on the 76 validation clauses:
 
 1. **The weights answer a different question from the one the annotators were asked.** The #36 guide asks
    "how much does this clause need a reviewer's attention, for the contract as a whole". The weights in
@@ -51,8 +60,8 @@ Changes from `docs/risk_annotation_guide.md`:
 
 | Set | Clauses | Purpose | Who sees rule outputs |
 |---|---|---|---|
-| **Tune** | ~85: ~6 per category (all of a rare one if fewer). Within each category, about half where a rule signal fired and half where none did. At most 2 per contract | Re-set the weights (section 4) | Analysts only, after annotation |
-| **Validation overlap** | ~25 of the 76 #36 clauses, re-scored blind | Do the old files agree with blind people? (answers the provenance question) | Nobody until the end |
+| **Tune** | 72 (+8 repeats): ~6 per category (Most Favored Nation 2, Liquidated Damages 4: all there are on tune). Within each category, about half where a rule signal fired and half where none did. At most 2 per contract. The same clauses the outside AI scored | Re-set the weights (section 4) | Analysts only, after annotation |
+| **Validation overlap** | 26 of the 76 #36 clauses (2 per category), renumbered, re-scored blind | Do the old files agree with blind people? (answers the provenance question) | Nobody until the end |
 | **Test** *(team decision)* | ~80, same design | The only clean evaluation of rules v2 | Nobody until rules v2 are frozen |
 
 At least 3 annotators, each scoring every clause. At about 1 minute per clause, the tune and overlap sets
@@ -99,6 +108,15 @@ Fill these in, date them and commit them **before** the tune scores are opened. 
   than it is.
 - **Don't judge a fix on the categories it was aimed at;** judge on tune or test.
 - **Don't let anyone annotate with an LLM** without labelling the file as LLM output.
+
+## Launch checklist (before the sheets go out)
+
+- [ ] Section 4 signed off and dated (it is already written with k = 4).
+- [ ] Worked examples added to `docs/risk_annotation_guide_v2.md`: 3 **train** clauses per score level, chosen
+      and scored by people, not by an AI.
+- [ ] Category label shown or hidden decided (the sheets show it; hide it by deleting the column if the pilot
+      says so).
+- [ ] At least 3 annotators named, ideally including someone with legal or procurement background.
 
 ## Decisions needed from the team
 
