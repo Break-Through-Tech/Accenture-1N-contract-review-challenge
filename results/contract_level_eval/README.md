@@ -12,17 +12,18 @@ probability, and it is flagged if any chunk reaches the cut-off, as in the pipel
 
 ## Summary (95% intervals resample contracts)
 
-Flags use the contract-level cut-offs adopted on 2026-12-05 (`results/classifier_experiment/`). AP doesn't
-depend on cut-offs. Values with the earlier chunk-level cut-offs are in brackets.
+Flags use the frozen cut-offs (contract-level F1, with F2 for the 13 risk-scored categories;
+`results/classifier_experiment/`). AP doesn't depend on cut-offs. Values with the original chunk-level
+cut-offs are in brackets.
 
 | | Tune (66) | Validation (82) | Validation without the train duplicate (81) |
 |---|---|---|---|
 | Macro AP | 0.77 (0.74–0.83) | 0.77 (0.75–0.82) | 0.77 (0.75–0.83) |
 | Macro AP lift over base rate | 0.44 (0.41–0.51) | 0.44 (0.41–0.50) | 0.44 (0.41–0.50) |
-| Macro recall of flags | 0.79 [0.76] | 0.76 [0.78] | 0.76 |
-| Micro precision / recall of flags | 0.85 / 0.91 [0.82 / 0.86] | 0.81 / 0.87 [0.79 / 0.84] | 0.81 / 0.87 |
+| Macro recall of flags | 0.83 [0.76] | 0.79 [0.78] | 0.79 |
+| Micro precision / recall of flags | 0.80 / 0.94 [0.82 / 0.86] | 0.75 / 0.89 [0.79 / 0.84] | 0.75 / 0.89 |
 | 13 risk categories + Cap: macro AP | 0.84 (0.79–0.91) | 0.79 (0.76–0.85) | 0.80 (0.75–0.86) |
-| 13 risk categories + Cap: macro recall | 0.78 [0.80] | 0.72 (0.66–0.79) [0.76] | 0.72 |
+| 13 risk categories + Cap: macro recall | 0.90 [0.80] | 0.81 (0.74–0.86) [0.76] | 0.81 |
 
 For comparison, chunk-level validation macro AP is 0.59. Per category: `per_category_tune.csv`,
 `per_category_val.csv`. Macro averages cover categories with at least one positive contract (40 on validation:

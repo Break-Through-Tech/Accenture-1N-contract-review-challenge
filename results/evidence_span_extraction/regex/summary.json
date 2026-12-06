@@ -92,11 +92,11 @@
   "validation_contract_count": 82,
   "overlap_definition": "same contract/category and intersecting half-open character offsets",
   "probability_scope": "chunk-level classifier probability; not sentence/span confidence",
-  "fallback_predictions": 823,
-  "overlap_rate": 0.3338637810311903,
-  "gold_span_coverage_rate": 0.5215859030837005,
-  "predictions": 3142,
-  "overlapping_predictions": 1049,
+  "fallback_predictions": 943,
+  "overlap_rate": 0.3220494053064959,
+  "gold_span_coverage_rate": 0.5246696035242291,
+  "predictions": 3279,
+  "overlapping_predictions": 1056,
   "gold_spans": 2270,
-  "covered_gold_spans": 1184
+  "covered_gold_spans": 1191
 }

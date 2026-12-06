@@ -44,7 +44,7 @@ company-name cues raised coverage from 42% (`results/README.md`).
 That fallback is a warning sign. On tune, a category was really in the contract for 96% of the clauses
 where wording was found, but only 56% of those with fallback evidence only. Such clauses are now
 **unconfirmed**: the fallback sentence is neither scored nor shown. Every clause in the report carries a
-**confidence** measured on tune: High (97%), Medium (80–85%) or Low (54%), from whether wording was found
+**confidence** measured on tune: High (97%), Medium (79–85%) or Low (45%), from whether wording was found
 and the model probability (`docs/contract_scoring.md`). On validation, 191 of the 384 clause rows are
 High confidence, 103 Medium and 90 Low.
 
@@ -88,14 +88,14 @@ confirmed, these numbers show agreement with those files, not proven human judgm
 - **All 82 contracts ran cleanly.** They range from about 1,000 to 233,000 characters (1 to 104 chunks)
   and took 0.3–8 s each without a GPU. The largest chunk is 752 model tokens, within the 768 limit.
 - **All 82 match #32's saved predictions row for row**, so the pipeline reproduces the evidence stage exactly.
-- **Priorities (rules v2, contract-level cut-offs):** 4 Review first, 65 Normal, 13 Low (16 / 63 / 3 with the v1
-  weights and chunk-level cut-offs). 35 contracts get "No limitation of liability found —
+- **Priorities (rules v2, frozen cut-offs):** 7 Review first, 66 Normal, 9 Low (16 / 63 / 3 with the v1
+  weights and the original chunk-level cut-offs). 35 contracts get "No limitation of liability found —
   check". The "Renewal found but no notice period" flag is no longer raised from model output (below).
 - **Effect of classifier errors on the queue.** Running the same triage on the gold spans of the same
-  contracts gives risk points that correlate 0.84 (Spearman) with the model-based ones. 64 of 82
-  contracts get the same priority, and the model puts 4 of the 11 gold Review-first contracts in Review
-  first, with none extra (`gold_vs_model_contracts.csv`). With rules v2 and the chunk-level cut-offs it was
-  0.82, 66 of 82 and 5 of 11 with 1 extra. With the v1 weights it was 0.77, 70 of 82, and 13 of
+  contracts gives risk points that correlate 0.83 (Spearman) with the model-based ones. 67 of 82
+  contracts get the same priority, and the model puts 6 of the 11 gold Review-first contracts in Review
+  first, with 1 extra (`gold_vs_model_contracts.csv`). With rules v2 and the original chunk-level cut-offs it
+  was 0.82, 66 of 82 and 5 of 11 with 1 extra. With the v1 weights it was 0.77, 70 of 82, and 13 of
   17 with 3 extra. Before unconfirmed clauses stopped being scored from their fallback sentence (v1), it was
   72 of 82 with 1 extra. The choice was made on tune, where the two
   were about even (`docs/contract_scoring.md`), and isn't changed on the strength of validation.

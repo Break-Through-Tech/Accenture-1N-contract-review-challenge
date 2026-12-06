@@ -44,10 +44,10 @@ PROB_SPLIT = R.LOW_CONFIDENCE                   # 0.5, the rules' existing "conf
 # Share of tune clauses really in the contract, per (confirmed, prob >= PROB_SPLIT). Written by ``main`` to
 # results/clause_confidence/confidence_rates.csv; a test checks the two agree.
 CONFIDENCE_RATES = {
-    (True, True): 544 / 560,     # 0.97 -> High     (measured on tune with the contract-level cut-offs)
-    (True, False): 49 / 61,      # 0.80 -> Medium
+    (True, True): 544 / 560,     # 0.97 -> High     (measured on tune with the frozen cut-offs, round 2)
+    (True, False): 58 / 73,      # 0.79 -> Medium
     (False, True): 96 / 113,     # 0.85 -> Medium
-    (False, False): 120 / 221,   # 0.54 -> Low
+    (False, False): 136 / 301,   # 0.45 -> Low
 }
 HIGH_MIN, MEDIUM_MIN = 0.90, 0.60               # confidence label cut-offs on the rate, fixed in advance
 # "Not found" flags that aren't raised from model output. The classifier rarely finds a separate notice-period

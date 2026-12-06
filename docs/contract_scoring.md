@@ -110,11 +110,11 @@ The groups were fixed before measuring: wording found or not, and model probabil
 | Wording found | Model probability | Tune clauses | Really in contract | Label |
 |---|---|---|---|---|
 | yes | ≥ 0.5 | 560 | 97% | High |
-| yes | < 0.5 | 61 | 80% | Medium |
+| yes | < 0.5 | 73 | 79% | Medium |
 | no | ≥ 0.5 | 113 | 85% | Medium |
-| no | < 0.5 | 221 | 54% | Low |
+| no | < 0.5 | 301 | 45% | Low |
 
-Measured with the contract-level cut-offs (`results/classifier_experiment/`); with the earlier chunk-level
+Measured with the frozen cut-offs (`results/classifier_experiment/round2/`); with the original chunk-level
 cut-offs the last two rows were 81% of 42 and 42% of 218.
 
 Confidence says whether the clause is *there*. It doesn't say whether the rules scored it right; that is
@@ -161,7 +161,7 @@ text. The confidence is shown next to every score, so the reviewer can see which
   - Gold-span scoring still raises the flag, as the risk-factor table says.
 
   The "no limitation of liability" flag stays: on validation 4 of 35 are false and 2 are missed (5 of 38
-  false and none missed with the earlier chunk-level cut-offs).
+  false and none missed with the original chunk-level cut-offs).
 
 ## Known limits
 

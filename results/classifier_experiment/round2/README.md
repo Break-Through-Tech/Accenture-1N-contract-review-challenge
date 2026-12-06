@@ -26,3 +26,11 @@ the 13 risk-scored categories, with the original 14-category F2 as a declared se
 from the warning's cost before Cap On Liability's validation numbers under the round-2 cut-offs were looked at;
 a second opinion (an AI model) agreed. Notice Period To Terminate Renewal is unchanged: the warning it feeds
 isn't raised from model output.
+
+## Frozen state, after regenerating (validation, reported only)
+
+Queue: 7 Review first, 66 Normal, 9 Low. Against the gold-span queue: Spearman 0.83, same priority 67 of 82,
+gold Review-first found 6 of 11 with 1 extra. "No limitation of liability" warning: 4 of 35 false, 2 missed
+(unchanged by round 2, as Cap On Liability kept its cut-off). Confidence rates on tune were re-measured:
+unconfirmed with low probability 45% (301 clauses), confirmed with low probability 79% (73). **The pipeline
+is now frozen for the test run** (`docs/test_evaluation_plan.md`).
