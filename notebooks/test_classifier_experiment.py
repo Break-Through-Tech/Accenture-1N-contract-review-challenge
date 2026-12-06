@@ -52,5 +52,17 @@ class FlaggingTests(unittest.TestCase):
         self.assertFalse(mark_predicted(long.assign(prob=[0.05] * 5), cut).any())     # nothing reaches 0.1
 
 
+class FBetaTests(unittest.TestCase):
+    def test_f2_prefers_recall_and_reduces_to_f1(self):
+        import cutoff_round2 as C2
+        y = np.array([1, 0, 0, 0, 1, 1], bool)
+        s = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.4])
+        self.assertEqual(X.best_f1_cutoff(y, s), C2.best_fbeta_cutoff(y, s, 1.0))
+        self.assertLessEqual(C2.best_fbeta_cutoff(y, s), X.best_f1_cutoff(y, s))   # F2 never cuts higher
+        flags = np.array([[1, 0], [1, 1], [1, 0]], bool)
+        truth = np.array([[1, 0], [0, 1], [1, 1]], bool)
+        self.assertAlmostEqual(C2.macro_fbeta(truth, flags, [0, 1], 1.0), X.macro_f1(truth, flags, [0, 1]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,42 +1,42 @@
-category,threshold_ensemble_top2,threshold_ensemble_top2_chunk_f1,threshold_tfidf_baseline
-Affiliate License-Licensee,0.190926,0.19,0.59
-Affiliate License-Licensor,0.155593,0.01,0.5
-Agreement Date,0.155941,0.46,0.65
-Anti-Assignment,0.015704,0.53,0.74
-Audit Rights,0.230719,0.17,0.58
-Cap On Liability,0.202065,0.51,0.65
-Change Of Control,0.259617,0.26,0.63
-Competitive Restriction Exception,0.106348,0.17,0.58
-Covenant Not To Sue,0.099129,0.19,0.52
-Document Name,0.031907,0.6,0.67
-Effective Date,0.134467,0.49,0.64
-Exclusivity,0.145575,0.16,0.62
-Expiration Date,0.175442,0.17,0.63
-Governing Law,0.144354,0.42,0.74
-Insurance,0.271117,0.61,0.63
-Ip Ownership Assignment,0.515467,0.48,0.57
-Irrevocable Or Perpetual License,0.548824,0.42,0.58
-Joint Ip Ownership,0.142928,0.15,0.6
-License Grant,0.772299,0.62,0.6
-Liquidated Damages,0.538629,0.2,0.58
-Minimum Commitment,0.127358,0.21,0.53
-Most Favored Nation,0.155593,0.02,0.47
-No-Solicit Of Customers,0.027602,0.11,0.57
-No-Solicit Of Employees,0.087853,0.15,0.48
-Non-Compete,0.144877,0.29,0.59
-Non-Disparagement,0.046744,0.05,0.45
-Non-Transferable License,0.540622,0.48,0.72
-Notice Period To Terminate Renewal,0.304695,0.2,0.68
-Parties,0.185465,0.52,0.71
-Post-Termination Services,0.155245,0.25,0.59
-Price Restrictions,0.027549,0.02,0.58
-Renewal Term,0.432619,0.08,0.64
-Revenue/Profit Sharing,0.19266,0.11,0.52
-Rofr/Rofo/Rofn,0.251231,0.2,0.6
-Source Code Escrow,0.155593,0.08,0.59
-Termination For Convenience,0.237273,0.23,0.56
-Third Party Beneficiary,0.034143,0.18,0.54
-Uncapped Liability,0.144664,0.05,0.69
-Unlimited/All-You-Can-Eat-License,0.280973,0.13,0.66
-Volume Restriction,0.043335,0.05,0.58
-Warranty Duration,0.067679,0.13,0.59
+category,threshold_ensemble_top2,threshold_ensemble_top2_round1,threshold_ensemble_top2_chunk_f1,threshold_tfidf_baseline
+Affiliate License-Licensee,0.190926,0.190926,0.19,0.59
+Affiliate License-Licensor,0.155593,0.155593,0.01,0.5
+Agreement Date,0.155941,0.155941,0.46,0.65
+Anti-Assignment,0.015704,0.015704,0.53,0.74
+Audit Rights,0.230719,0.230719,0.17,0.58
+Cap On Liability,0.049345,0.202065,0.51,0.65
+Change Of Control,0.08534,0.259617,0.26,0.63
+Competitive Restriction Exception,0.106348,0.106348,0.17,0.58
+Covenant Not To Sue,0.099129,0.099129,0.19,0.52
+Document Name,0.031907,0.031907,0.6,0.67
+Effective Date,0.134467,0.134467,0.49,0.64
+Exclusivity,0.145575,0.145575,0.16,0.62
+Expiration Date,0.175442,0.175442,0.17,0.63
+Governing Law,0.144354,0.144354,0.42,0.74
+Insurance,0.271117,0.271117,0.61,0.63
+Ip Ownership Assignment,0.515467,0.515467,0.48,0.57
+Irrevocable Or Perpetual License,0.548824,0.548824,0.42,0.58
+Joint Ip Ownership,0.142928,0.142928,0.15,0.6
+License Grant,0.772299,0.772299,0.62,0.6
+Liquidated Damages,0.213445,0.538629,0.2,0.58
+Minimum Commitment,0.127358,0.127358,0.21,0.53
+Most Favored Nation,0.059659,0.155593,0.02,0.47
+No-Solicit Of Customers,0.027602,0.027602,0.11,0.57
+No-Solicit Of Employees,0.087853,0.087853,0.15,0.48
+Non-Compete,0.043221,0.144877,0.29,0.59
+Non-Disparagement,0.046744,0.046744,0.05,0.45
+Non-Transferable License,0.540622,0.540622,0.48,0.72
+Notice Period To Terminate Renewal,0.304695,0.304695,0.2,0.68
+Parties,0.185465,0.185465,0.52,0.71
+Post-Termination Services,0.155245,0.155245,0.25,0.59
+Price Restrictions,0.027549,0.027549,0.02,0.58
+Renewal Term,0.010561,0.432619,0.08,0.64
+Revenue/Profit Sharing,0.19266,0.19266,0.11,0.52
+Rofr/Rofo/Rofn,0.251231,0.251231,0.2,0.6
+Source Code Escrow,0.155593,0.155593,0.08,0.59
+Termination For Convenience,0.019421,0.237273,0.23,0.56
+Third Party Beneficiary,0.034143,0.034143,0.18,0.54
+Uncapped Liability,0.069298,0.144664,0.05,0.69
+Unlimited/All-You-Can-Eat-License,0.280973,0.280973,0.13,0.66
+Volume Restriction,0.043335,0.043335,0.05,0.58
+Warranty Duration,0.067679,0.067679,0.13,0.59

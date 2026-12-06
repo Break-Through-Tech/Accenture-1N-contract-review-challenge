@@ -1,0 +1,52 @@
+{
+  "plan": "docs/classifier_experiment_plan.md (Round 2)",
+  "heldout": {
+    "current": {
+      "risk_macro_f2": 0.7333135542512218,
+      "risk_macro_recall": 0.7390434699520835,
+      "risk_macro_precision": 0.7866755060759586,
+      "risk_flags_per_contract": 4.651515151515151,
+      "all_macro_f1": 0.6760753985548827
+    },
+    "f2_risk": {
+      "risk_macro_f2": 0.8065080081538543,
+      "risk_macro_recall": 0.8672660410317974,
+      "risk_macro_precision": 0.6564682859284189,
+      "risk_flags_per_contract": 6.090909090909091,
+      "all_macro_f1": 0.6789317891550023
+    }
+  },
+  "f2_risk_minus_current_risk_macro_f2": {
+    "difference": 0.07319445390263246,
+    "ci95": [
+      0.013120728495551171,
+      0.12504064339060172
+    ],
+    "above_zero": true
+  },
+  "adopted": "f2_risk",
+  "validation_once": {
+    "current": {
+      "risk_macro_f2": 0.7232857215034825,
+      "risk_macro_recall": 0.7203860667563085,
+      "risk_macro_precision": 0.7971636364662189,
+      "risk_flags_per_contract": 4.402439024390244,
+      "all_macro_f1": 0.6945367417821057
+    },
+    "f2_risk": {
+      "risk_macro_f2": 0.7506268157472513,
+      "risk_macro_recall": 0.8110273957154647,
+      "risk_macro_precision": 0.6791316381145603,
+      "risk_flags_per_contract": 6.012195121951219,
+      "all_macro_f1": 0.6834033281900108
+    },
+    "f2_risk_minus_current_risk_macro_f2": {
+      "difference": 0.02734109424376885,
+      "ci95": [
+        -0.013190748332947169,
+        0.0670512913634416
+      ],
+      "above_zero": false
+    }
+  }
+}
