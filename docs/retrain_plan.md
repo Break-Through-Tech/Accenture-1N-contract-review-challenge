@@ -17,7 +17,8 @@ closed until the end.
 | `modernbert_v1_6ep` | plain, `--epochs 6` |
 
 Both: `answerdotai/ModernBERT-base`, max length 768, learning rate 5e-5, batch 8 × 2 accumulation, weight decay
-0.01, seed 0, best checkpoint by tune macro AP (the script's default). The new tune and validation
+0.01, seed 0, best checkpoint by tune macro AP (the script's default). Precision follows the GPU as the script
+decides it: bf16 on an L4 or A100 (as originally, on an A100), fp16 on a T4; the run records which. The new tune and validation
 probabilities replace the files in `results/<run>/`; the old ones stay in git history (commit `c3dec49`).
 
 **Sanity check, not a choice:** the retrained ensemble's chunk-level tune macro AP should be within 0.03 of the
