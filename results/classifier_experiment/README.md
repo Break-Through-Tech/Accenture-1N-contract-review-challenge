@@ -55,3 +55,21 @@ its best chunk alone. Without this, near-zero contract cut-offs for common categ
 Document Name 0.032) would have pulled evidence from almost every chunk.
 
 The test set's primary metric is now fixed separately: `docs/test_evaluation_plan.md`.
+
+## Downstream effect, after regenerating (validation, reported only)
+
+- **Per-category recall moved both ways in the risk categories.** Non-Compete 0.56 → 0.81, Insurance
+  0.88 → 0.94; but Most Favored Nation 0.75 → 0.25 (4 positive contracts), Notice Period 0.81 → 0.69,
+  Liquidated Damages 0.30 → 0.20, Renewal Term 0.95 → 0.86, Uncapped Liability 0.90 → 0.81. Precision rose in
+  most of those. Risk-category macro recall: 0.76 → 0.72; micro recall over all flags: 0.84 → 0.87.
+- **Queue:** 4 Review first, 65 Normal, 13 Low (was 6 / 67 / 9). Against the gold-span queue: Spearman 0.84
+  (was 0.82), same priority 64 of 82 (was 66), gold Review-first found 4 of 11 with none extra (was 5 of 11
+  with 1 extra).
+- **"No limitation of liability" flag:** 4 of 35 false, 2 missed (was 5 of 38, none missed).
+- **Confidence rates** (tune) were re-measured: unconfirmed with low probability is now 54% (was 42%),
+  confirmed with low probability 80% (was 81%). Labels unchanged.
+
+**Tension to note:** the cut-offs were chosen for F1, but the test set's primary metric
+(`docs/test_evaluation_plan.md`, fixed afterwards) weights recall twice as much, and on validation the risk
+categories lost recall. Nothing is changed because of this validation result; a cut-off rule aimed at the test
+metric would need its own pre-registered round on tune.

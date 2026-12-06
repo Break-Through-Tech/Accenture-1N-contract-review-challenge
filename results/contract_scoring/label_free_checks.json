@@ -46,11 +46,11 @@
   },
   "missing_protection_flags_validation": {
     "No limitation of liability found \u2014 check.": {
-      "model_flags": 38,
+      "model_flags": 35,
       "gold_flags": 33,
-      "false_flags_clause_is_in_gold": 5,
-      "missed_flags": 0,
-      "share_of_model_flags_that_are_false": 0.13157894736842105
+      "false_flags_clause_is_in_gold": 4,
+      "missed_flags": 2,
+      "share_of_model_flags_that_are_false": 0.11428571428571428
     },
     "Renewal found but no notice period \u2014 check how renewal is stopped.": {
       "model_flags": 0,
