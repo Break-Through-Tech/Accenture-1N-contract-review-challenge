@@ -10,6 +10,18 @@ The classifier (`ensemble_top2`), its cut-offs (`results/error_analysis/selected
 step, the risk rules (rules v2), the confidence labels and the contract priority rules, all as committed on the
 day of the run. The commit hash is recorded with the results.
 
+## How it is run
+
+`notebooks/test_run.py`, committed before any test run, in two stages, each refusing to run twice or on
+uncommitted code, and each recording the commit hash:
+
+1. `python notebooks/test_run.py predict --model-root <folder with the fine-tuned runs>` (Colab, with the
+   weights): the frozen pipeline runs live on all 102 test contracts. Only contract text is read.
+2. `python notebooks/test_run.py evaluate` (no GPU): test labels are read for the first time and the metrics
+   below are computed. Results go to `results/test_run/`.
+
+Push the repository before stage 1, so the plan and frozen code carry an outside timestamp.
+
 ## Primary metric
 
 **Contract-level macro F2 over the 13 risk-scored categories** (amended; see Deviations): for each category, a
