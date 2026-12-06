@@ -19,3 +19,10 @@ F2 minus round-1, risk macro F2: tune **+0.073 (+0.013 to +0.125)**, so adopted 
 **Design flaw found after the run:** Cap On Liability was included in the F2 set, but its costly error is the
 opposite of the others: the pipeline warns when a cap is *absent*, so a lower cut-off (0.20 → 0.049) means
 fewer "No limitation of liability found" warnings, i.e. more missed warnings. See the follow-up decision.
+
+**Follow-up (deviation, recorded in `docs/test_evaluation_plan.md`):** Cap On Liability keeps its round-1 cut-off
+(0.20); the other 13 risk categories use their F2 cut-offs. The test set's primary metric is now macro F2 over
+the 13 risk-scored categories, with the original 14-category F2 as a declared secondary. This was decided
+from the warning's cost before Cap On Liability's validation numbers under the round-2 cut-offs were looked at;
+a second opinion (an AI model) agreed. Notice Period To Terminate Renewal is unchanged: the warning it feeds
+isn't raised from model output.

@@ -21,6 +21,9 @@ import contract_level_eval as E
 
 OUTPUT_DIR = X.OUTPUT_DIR / "round2"
 BETA = 2.0
+# Deviation from the plan (recorded in docs/test_evaluation_plan.md, "Deviations"): Cap On Liability raises a
+# warning when it is *absent*, so recall-weighting its presence is backwards. It keeps its round-1 cut-off.
+KEEP_ROUND1 = ("Cap On Liability",)
 
 
 def best_fbeta_cutoff(y: np.ndarray, s: np.ndarray, beta: float = BETA) -> float:
@@ -103,6 +106,8 @@ def main() -> None:
         if "threshold_ensemble_top2_round1" not in table:
             table.insert(2, "threshold_ensemble_top2_round1", table["threshold_ensemble_top2"])
         table["threshold_ensemble_top2"] = table["category"].map(dict(zip(categories, p)))
+        keep = table["category"].isin(KEEP_ROUND1)
+        table.loc[keep, "threshold_ensemble_top2"] = table.loc[keep, "threshold_ensemble_top2_round1"]
         table.to_csv(E.THRESHOLDS, index=False)
         print(f"wrote round-2 cut-offs to {E.THRESHOLDS}")
         return
