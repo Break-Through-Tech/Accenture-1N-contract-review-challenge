@@ -46,3 +46,37 @@ read (`results/fp_review/`), so rules written now would be shaped by tune.
 The adopted setup (or the current one) is refitted on all 66 tune contracts and evaluated **once** on the 82
 validation contracts at contract level, next to the current setup, with contract-bootstrap intervals. No
 change after that. The CUAD test set is not used.
+
+---
+
+# Round 2 (last tuning before the test set): cut-offs for the test metric
+
+**Written and committed on 2026-12-05, before round 2 was scored.** Round 1 adopted contract-level best-F1
+cut-offs. The test set's primary metric, fixed afterwards in `docs/test_evaluation_plan.md`, is contract-level
+macro **F2** over the 14 risk categories (13 risk-scored + Cap On Liability). This round asks whether cut-offs
+chosen for that metric do better. **After this round the pipeline is frozen for the test run.**
+
+## What is compared
+
+- Score: the transformer alone (`ensemble_top2`, w = 0; round 1 rejected the blend).
+- **Current:** `contract_best_f1` for all 41 categories (round 1).
+- **Candidate:** for the 14 risk categories, the cut-off with the best contract-level **F2**; the other 27
+  keep their `contract_best_f1` cut-off. F2 = 5·TP / (5·TP + 4·FN + FP).
+- The same fallback as round 1: a category with fewer than 3 positive contracts in the fitting data gets the
+  median of the other categories' cut-offs under the same rule.
+- One comparison only, so no multiple-comparison correction is needed.
+
+## How it is decided (tune only)
+
+- The same 5-fold cross-validation over the 66 tune contracts (seed 0), cut-offs refitted inside each fold,
+  held-out flags pooled.
+- **Primary:** held-out contract-level macro F2 over the 14 risk categories.
+- **Adoption:** only if the 95% paired-bootstrap interval of candidate minus current (over tune contracts,
+  1,000 resamples) is entirely above zero. Otherwise the current cut-offs stay.
+- Reported, not used to decide: risk-category recall and precision, flags per contract over the 14 categories,
+  and macro F1 over all categories.
+
+## Then
+
+The decided cut-offs are refitted on all of tune and scored **once** on validation next to the current ones.
+No change after that. Nothing else in the pipeline is tuned before the test run.
