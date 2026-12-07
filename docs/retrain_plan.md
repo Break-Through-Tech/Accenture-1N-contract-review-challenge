@@ -24,6 +24,20 @@ probabilities replace the files in `results/<run>/`; the old ones stay in git hi
 **Sanity check, not a choice:** the retrained ensemble's chunk-level tune macro AP should be within 0.03 of the
 original's (0.590). If it isn't, training went wrong: stop and investigate the run, don't tune anything.
 
+### Attempt 1 lost (2026-12-06), recorded before attempt 2
+
+Both runs trained to completion on a Colab T4 (fp16, transformers 5.24.0, torch 2.14.1), writing straight into
+Google Drive. The runtime disconnected before Drive finished uploading, and every file except each model's
+`config.json` was lost; no probabilities were saved. What the runs printed (chunk level):
+
+| Run | Best checkpoint | Tune macro AP | Tune micro AP | Val macro AP |
+|---|---|---|---|---|
+| `modernbert_v2_biasinit` | epoch 3 | 0.572 (original 0.569) | 0.748 (0.753) | 0.577 (0.570) |
+| `modernbert_v1_6ep` | epoch 5 | 0.595 (original 0.557) | 0.747 (0.730) | 0.564 (0.527) |
+
+Attempt 2 repeats both runs with the same command, writing to the Colab disk first and copying to Drive at the
+end. **Attempt 2's models are used whatever they score;** the two attempts are not compared to pick one.
+
 ## 2. Refit, with the rules as decided (`notebooks/refit_after_retrain.py`)
 
 All on the 66 tune contracts, using the retrained ensemble (mean of the two runs):
