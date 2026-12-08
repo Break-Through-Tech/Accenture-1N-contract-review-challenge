@@ -1,0 +1,71 @@
+{
+  "n_clauses": 76,
+  "n_contracts": 49,
+  "annotators": [
+    "balanced",
+    "cautious_counsel",
+    "commercial_ops"
+  ],
+  "cutoffs_34": {
+    "medium_from": 3,
+    "high_from": 4
+  },
+  "human_level_mean_over_annotator_pairs": {
+    "spearman": 0.8692229685411329,
+    "cohen_kappa": 0.37087533727670624,
+    "exact_bucket_match": 0.5789473684210525,
+    "mean_abs_score_gap": 0.5789473684210527
+  },
+  "rules_vs_each_annotator_mean": {
+    "spearman": 0.26031369312795893,
+    "cohen_kappa": 0.09837170248140448,
+    "exact_bucket_match": 0.3859649122807018,
+    "mean_abs_score_gap": 1.131578947368421
+  },
+  "rules_vs_consensus_gold": {
+    "spearman": 0.3033108410927025,
+    "cohen_kappa": 0.12397540983606554,
+    "exact_bucket_match": 0.40789473684210525,
+    "mean_abs_score_gap": 1.0789473684210527
+  },
+  "rules_vs_consensus_gold_95ci": {
+    "spearman": [
+      0.07313099968205257,
+      0.5027872568865978
+    ],
+    "cohen_kappa": [
+      -0.022878739635332088,
+      0.2754476833319136
+    ]
+  },
+  "bucket_counts": {
+    "rules": {
+      "Low": 26,
+      "Medium": 17,
+      "High": 33
+    },
+    "consensus": {
+      "Low": 36,
+      "Medium": 24,
+      "High": 16
+    }
+  },
+  "model": {
+    "clauses_found_by_model": 57,
+    "clauses_missed_by_model": 19,
+    "rules_vs_consensus_model_evidence": {
+      "spearman": 0.3911174524076817,
+      "cohen_kappa": 0.2597402597402598,
+      "exact_bucket_match": 0.5087719298245614,
+      "mean_abs_score_gap": 1.0
+    },
+    "rules_vs_consensus_gold_same_clauses": {
+      "spearman": 0.40007268750303876,
+      "cohen_kappa": 0.20168067226890757,
+      "exact_bucket_match": 0.47368421052631576,
+      "mean_abs_score_gap": 1.0350877192982457
+    },
+    "gold_vs_model_rule_score_same": 0.8070175438596491,
+    "gold_vs_model_rule_bucket_same": 0.8421052631578947
+  }
+}
