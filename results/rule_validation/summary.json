@@ -14,7 +14,13 @@
     "spearman": 0.8692229685411329,
     "cohen_kappa": 0.37087533727670624,
     "exact_bucket_match": 0.5789473684210525,
-    "mean_abs_score_gap": 0.5789473684210527
+    "mean_abs_score_gap": 0.5789473684210527,
+    "weighted_kappa_scores": 0.7386222388727547,
+    "mean_score_by_annotator": {
+      "balanced": 2.6184210526315788,
+      "cautious_counsel": 3.1578947368421053,
+      "commercial_ops": 2.3289473684210527
+    }
   },
   "rules_vs_each_annotator_mean": {
     "spearman": 0.22703115795206733,
@@ -26,7 +32,8 @@
     "spearman": 0.2728571560707742,
     "cohen_kappa": 0.12127440904419322,
     "exact_bucket_match": 0.40789473684210525,
-    "mean_abs_score_gap": 1.105263157894737
+    "mean_abs_score_gap": 1.105263157894737,
+    "weighted_kappa_scores": 0.2784810126582279
   },
   "rules_vs_consensus_gold_95ci": {
     "spearman": [
@@ -38,6 +45,40 @@
       0.27451118010370923
     ]
   },
+  "rules_vs_consensus_gold_95ci_contract_bootstrap": {
+    "spearman": [
+      0.026110346571963965,
+      0.5204298528205662
+    ],
+    "cohen_kappa": [
+      -0.02307128537160402,
+      0.274833529957403
+    ],
+    "weighted_kappa_scores": [
+      0.06298365584737595,
+      0.48832168925049013
+    ]
+  },
+  "weight_only_diagnostic": {
+    "spearman_weight_only": 0.3294371072618005,
+    "spearman_full_rules": 0.2728571560707742,
+    "difference_95ci_contract_bootstrap": [
+      -0.10080614272013085,
+      0.21164762842878065
+    ],
+    "clauses_at_their_weight": 41,
+    "consensus_variance_between_categories": {
+      "eta_squared": 0.4679313459801265,
+      "epsilon_squared": 0.3665849356906268
+    }
+  },
+  "variants_scored_on_validation": [
+    "rules as committed (#33/#34), gold spans",
+    "rules on model evidence (#32), with fallback sentences scored (before) and not scored (after)",
+    "Medium/High cutoffs moved by -20%, -10%, +10%, +20% in all combinations (sensitivity.csv)",
+    "weight only, no text signals (post-hoc diagnostic)",
+    "rules before and after the 'shall not be deemed a penalty' fix (idea from #36's note on validation clause R14)"
+  ],
   "bucket_counts": {
     "rules": {
       "Low": 27,
@@ -53,7 +94,14 @@
   "model": {
     "clauses_found_by_model": 57,
     "clauses_missed_by_model": 19,
+    "clauses_found_unconfirmed": 21,
     "rules_vs_consensus_model_evidence": {
+      "spearman": 0.360689669446241,
+      "cohen_kappa": 0.25836431226765805,
+      "exact_bucket_match": 0.5087719298245614,
+      "mean_abs_score_gap": 1.0175438596491229
+    },
+    "rules_vs_consensus_model_evidence_scoring_fallback_text": {
       "spearman": 0.3529490612238157,
       "cohen_kappa": 0.22829131652661064,
       "exact_bucket_match": 0.49122807017543857,
@@ -65,7 +113,7 @@
       "exact_bucket_match": 0.47368421052631576,
       "mean_abs_score_gap": 1.0701754385964912
     },
-    "gold_vs_model_rule_score_same": 0.8070175438596491,
-    "gold_vs_model_rule_bucket_same": 0.8596491228070176
+    "gold_vs_model_rule_score_same": 0.7894736842105263,
+    "gold_vs_model_rule_bucket_same": 0.8421052631578947
   }
 }

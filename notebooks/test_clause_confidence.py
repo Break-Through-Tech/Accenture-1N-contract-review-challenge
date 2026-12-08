@@ -89,6 +89,49 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(points["score_fallback_text"]["risk_points"], risky)   # old behaviour read the fallback
 
 
+class FlagTests(unittest.TestCase):
+    def test_renewal_flag_is_dropped_for_model_output_only(self):
+        renewal = "This Agreement shall automatically renew for successive one-year terms."
+        model = evidence([("m", "Renewal Term", renewal, 0.9, "category_regex"),
+                          ("m", "Cap On Liability", CAP_AMOUNT, 0.9, "category_regex")])
+        _, flags = CC.score_with_confidence(model, ["m"])
+        self.assertEqual(flags.iloc[0]["not_found_flags"], "")
+        gold = model.drop(columns=["prob", "method"])
+        _, flags = CC.score_with_confidence(gold, ["m"])
+        self.assertEqual(flags.iloc[0]["not_found_flags"], R.FLAG_RENEWAL_NO_NOTICE)
+        _, flags = CC.score_with_confidence(model.iloc[:1], ["m"])        # the cap flag is kept
+        self.assertEqual(flags.iloc[0]["not_found_flags"], R.FLAG_NO_CAP)
+
+
+class LookNearTests(unittest.TestCase):
+    TEXT = ("1. DEFINITIONS\n\nTerms mean things.\n\n12.5 ASSIGNMENT\n\nNeither party may assign. "
+            "4. EXCLUSIVITY OF ENDORSEMENT During the term, Consultant shall not endorse others.")
+
+    def test_finds_line_and_inline_headings(self):
+        self.assertEqual(CC.heading_before(self.TEXT, self.TEXT.index("Neither")), "12.5 ASSIGNMENT")
+        self.assertEqual(CC.heading_before(self.TEXT, self.TEXT.index("Consultant")), "4. EXCLUSIVITY OF ENDORSEMENT")
+        self.assertIsNone(CC.heading_before("plain text with no headings at all. " * 5, 100))
+        self.assertIsNone(CC.heading_before("1. TERM\n" + "x " * 3000, 6000))       # too far back
+
+    def test_pointer_has_position_and_heading(self):
+        text = "1. TERM\n\n" + "word " * 200
+        self.assertEqual(CC.look_near(text, len(text) // 2), "near “1. TERM”, about 50% through the contract")
+        self.assertEqual(CC.look_near("x" * 100, 25), "about 25% through the contract")
+
+    def test_unconfirmed_clauses_get_their_passage_and_pointer(self):
+        text = "12.5 ASSIGNMENT\n\nNeither party may sell its shares. Other words follow here."
+        start = text.index("Neither")
+        ev = pd.DataFrame({"contract_id": ["t", "t"], "category": ["Anti-Assignment", "Anti-Assignment"],
+                           "evidence_text": ["x", "y"], "prob": [0.4, 0.7], "method": [CC.FALLBACK_METHOD] * 2,
+                           "start": [0, start], "end": [15, start + 10]})
+        clauses, _ = CC.score_with_confidence(ev, ["t"], texts={"t": text})
+        row = clauses.iloc[0]
+        self.assertEqual((row["passage_start"], row["passage_end"]), (start, start + 10))   # the more probable row
+        self.assertTrue(row["look_near"].startswith("near “12.5 ASSIGNMENT”"))
+        clauses, _ = CC.score_with_confidence(ev, ["t"])                                    # no texts: no pointer
+        self.assertEqual(clauses.iloc[0]["look_near"], "")
+
+
 class ReportTests(unittest.TestCase):
     def test_report_shows_confidence_and_hides_fallback_text(self):
         ev = evidence([("r", "Audit Rights", AUDIT_ANY_TIME, 0.30, CC.FALLBACK_METHOD),

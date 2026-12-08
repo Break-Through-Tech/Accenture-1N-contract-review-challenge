@@ -26,6 +26,7 @@ Run from the repository root to re-measure the rates and compare the policies on
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -49,11 +50,50 @@ CONFIDENCE_RATES = {
     (False, False): 91 / 218,    # 0.42 -> Low
 }
 HIGH_MIN, MEDIUM_MIN = 0.90, 0.60               # confidence label cut-offs on the rate, fixed in advance
+# "Not found" flags that aren't raised from model output. The classifier rarely finds a separate notice-period
+# clause even when there is one (it's often inside the renewal sentence), so on the 66 tune contracts the
+# "Renewal found but no notice period" flag was wrong 14 of 19 times and missed 5 of 10 real cases. Four
+# variants, fixed in advance (only confirmed renewals; not when the renewal wording mentions notice; both; drop),
+# were compared with the flag from gold spans, choosing the fewest false + missed flags: dropping it won
+# (10 errors vs 13-19) and changed no tune priority. Gold-span scoring keeps the flag (risk_rules).
+MODEL_DROPPED_FLAGS = (R.FLAG_RENEWAL_NO_NOTICE,)
 POLICIES = ("score_fallback_text", "base_weight", "confirmed_only", "confidence_weighted")
 # Chosen on tune (results/clause_confidence/policy_comparison_tune.csv): unconfirmed clauses count in full at
 # their base weight. Dropping them found 1 of 14 gold Review-first contracts, and weighting them by confidence
 # found 6; base weight found 11, the same as scoring the fallback sentence, without reading unrelated text.
 UNCONFIRMED_POLICY = "base_weight"
+
+
+# --------------------------------------------------------------------------- where to look
+
+# Heading-like text: a short line of its own ("12.5 ASSIGNMENT", "ARTICLE XI. MISCELLANEOUS", "INSURANCE"), or a
+# section number followed by an all-caps title inside running text ("4. EXCLUSIVITY OF ENDORSEMENT During ...").
+# A pointer for the reviewer, not a parse: on a sample of train clauses it finds a heading before 28 of 40, and a
+# few of those are an earlier section or a word in capitals that isn't a heading.
+_LINE_HEADING = re.compile(r"(?m)^[ \t]*((?:ARTICLE|Article|SECTION|Section)\s+[\dIVXLC]+[.:]?[^\n]{0,70}"
+                           r"|\d{1,2}(?:\.\d{1,2})*\.?[ \t]+[^\n]{2,70}|[A-Z][A-Z0-9'’&,/()\- ]{3,70})[ \t]*$")
+_INLINE_HEADING = re.compile(r"(?<![\d.,$])\b((?:ARTICLE|SECTION)\s+[\dIVXLC]+\.?\s+[A-Z][A-Z'’&,/\- ]{2,60}[A-Z]"
+                             r"|\d{1,2}(?:\.\d{1,2})*\.?\s+[A-Z][A-Z'’&,/\- ]{2,60}[A-Z])(?=[.:]?\s)")
+HEADING_WINDOW = 4000    # characters searched back from the passage: about one model chunk (768 tokens)
+
+
+def heading_before(text: str, pos: int, window: int = HEADING_WINDOW) -> str | None:
+    """The last heading-like text in the ``window`` characters before ``pos``, or None."""
+    best = None
+    for rx in (_LINE_HEADING, _INLINE_HEADING):
+        for m in rx.finditer(text, max(0, pos - window), pos):
+            heading = " ".join(m.group(1).split())
+            if sum(ch.isalpha() for ch in heading) >= 4 and (best is None or m.start() > best[0]):
+                best = (m.start(), heading)
+    return best[1] if best else None
+
+
+def look_near(text: str, start: int) -> str:
+    """Where a reviewer should look for an unconfirmed clause: nearest heading and position in the contract."""
+    assert 0 <= start <= len(text), "passage start outside the contract text"
+    where = f"about {round(100 * start / max(len(text), 1))}% through the contract"
+    heading = heading_before(text, start)
+    return f"near “{heading[:80]}”, {where}" if heading else where
 
 
 # --------------------------------------------------------------------------- per clause
@@ -102,11 +142,14 @@ def scoring_evidence(evidence: pd.DataFrame) -> pd.DataFrame:
 
 
 def score_with_confidence(evidence: pd.DataFrame, contract_ids=None, policy: str | None = None,
-                          rates=None) -> tuple[pd.DataFrame, pd.DataFrame]:
+                          rates=None, texts: dict[str, str] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """``risk_rules.score_contracts`` plus confirmed / confidence / points_weight columns per clause.
 
     ``points_weight`` is how much of the clause's points ``contract_scoring.triage`` counts:
     1 for confirmed clauses, and for unconfirmed ones whatever ``policy`` says.
+    With ``texts`` (contract id -> cleaned text) and evidence offsets, each unconfirmed clause also gets where
+    the model flagged it (``passage_start``, ``passage_end``, from its most probable fallback row) and a
+    ``look_near`` pointer for the reviewer.
     """
     policy = policy or UNCONFIRMED_POLICY
     assert policy in POLICIES, f"unknown policy {policy!r}"
@@ -130,6 +173,17 @@ def score_with_confidence(evidence: pd.DataFrame, contract_ids=None, policy: str
         clauses.loc[unconfirmed, "reasons"] = [   # keep the base-weight line, replace what the rules read
             f"{r.split(' | ')[0]} | {unconfirmed_reason(c)}"
             for r, c in zip(clauses.loc[unconfirmed, "reasons"], clauses.loc[unconfirmed, "category"])]
+    if "method" in evidence:   # model output, not gold spans
+        flags["not_found_flags"] = flags["not_found_flags"].fillna("").map(
+            lambda text: " | ".join(f for f in text.split(" | ") if f and f not in MODEL_DROPPED_FLAGS))
+    clauses["passage_start"], clauses["passage_end"], clauses["look_near"] = np.nan, np.nan, ""
+    if texts is not None and "start" in evidence and policy != "score_fallback_text":
+        fallback = evidence[evidence["method"] == FALLBACK_METHOD].sort_values("prob", ascending=False)
+        first = fallback.drop_duplicates(["contract_id", "category"]).set_index(["contract_id", "category"])
+        for i in clauses.index[~clauses["confirmed"]]:
+            row = first.loc[(clauses.at[i, "contract_id"], clauses.at[i, "category"])]
+            clauses.at[i, "passage_start"], clauses.at[i, "passage_end"] = int(row["start"]), int(row["end"])
+            clauses.at[i, "look_near"] = look_near(texts[clauses.at[i, "contract_id"]], int(row["start"]))
     return clauses, flags
 
 

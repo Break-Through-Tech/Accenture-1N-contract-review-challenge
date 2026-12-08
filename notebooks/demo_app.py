@@ -87,10 +87,15 @@ def confidence_text(row) -> str:
     return f"{row.confidence_label} confidence ({row.confidence:.0%})"
 
 
-def unconfirmed_note() -> None:
+def unconfirmed_note(row, text: str) -> None:
+    where = f" It's {row.look_near}." if row.look_near else ""
     st.info("The model flagged a passage for this clause type, but no wording typical of it was found there, so no "
-            "evidence is shown and the score is the clause type's base weight. Check whether the clause is really "
-            "in the contract.", icon=":material/help:")
+            "evidence is highlighted and the score is the clause type's base weight. Check whether the clause is "
+            f"really in the contract.{where}", icon=":material/help:")
+    if not pd.isna(row.passage_start):
+        st.caption("The flagged passage (nothing in it is highlighted, because nothing matched):")
+        with st.container(border=True, height=220):
+            st.html(D.highlight_html(text, [(int(row.passage_start), int(row.passage_end))], context=600, mark=False))
 
 
 def evidence_block(text: str, spans: pd.DataFrame) -> None:
@@ -182,7 +187,7 @@ if report_tab.open:
                 if row.confirmed:
                     evidence_block(text, cat_spans)
                 else:
-                    unconfirmed_note()
+                    unconfirmed_note(row, text)
 
         if not cap.empty:
             st.markdown("#### Limitation of liability")
@@ -194,7 +199,7 @@ if report_tab.open:
                 if cap_row.confirmed:
                     evidence_block(text, spans[(spans["category"] == R.CAP) & (spans["method"] != D.FALLBACK_METHOD)])
                 else:
-                    unconfirmed_note()
+                    unconfirmed_note(cap_row, text)
 
         info = D.other_clauses(spans)
         if not info.empty:

@@ -9,8 +9,8 @@
 
 | Category | Bucket | Score | Confidence | Why | Evidence |
 |---|---|---|---|---|---|
-| Change Of Control | High | 4 | Low (42%)<br>model 0.26 | Unconfirmed: flagged by the model, but no wording typical of this clause was found in the flagged passage, so nothing could be read and the score is the base weight. | None found: read the flagged passage. |
-| Termination For Convenience | Medium | 3 | Medium (85%)<br>model 0.57 | Unconfirmed: flagged by the model, but no wording typical of this clause was found in the flagged passage, so nothing could be read and the score is the base weight. | None found: read the flagged passage. |
+| Change Of Control | High | 4 | Low (42%)<br>model 0.26 | Unconfirmed: flagged by the model, but no wording typical of this clause was found in the flagged passage, so nothing could be read and the score is the base weight. | None found: read the flagged passage, near “ARTICLE 3. REPRESENTATIONS AND WARRANTIES”, about 49% through the contract. |
+| Termination For Convenience | Medium | 3 | Medium (85%)<br>model 0.57 | Unconfirmed: flagged by the model, but no wording typical of this clause was found in the flagged passage, so nothing could be read and the score is the base weight. | None found: read the flagged passage, near “ARTICLE 3. REPRESENTATIONS AND WARRANTIES”, about 49% through the contract. |
 | Anti-Assignment | Medium | 3 | High (97%)<br>model 0.99 | +1: Consent is at the counterparty's discretion ("…sor at any time and in its sole discretion in the event that Licensor…"). | This Agreement shall be terminable by Licensor at any time and in its sole discretion in the event that Licensor or Licensee receives notice of any Third Party Claim arising out of Licensee's use of the Licensed Mark; by Licensor or Licensee upon sixty (60) days' written notice to the other party; or by Licensee at any time in the event Licensee assigns or attempts to assign or sublicense this … |
 
 ## Liability cap

@@ -9,13 +9,13 @@
 
 | Category | Bucket | Score | Confidence | Why | Evidence |
 |---|---|---|---|---|---|
-| Audit Rights | Low | 2 | Medium (85%)<br>model 0.92 | Unconfirmed: flagged by the model, but no wording typical of this clause was found in the flagged passage, so nothing could be read and the score is the base weight. | None found: read the flagged passage. |
+| Audit Rights | Low | 2 | Medium (85%)<br>model 0.92 | Unconfirmed: flagged by the model, but no wording typical of this clause was found in the flagged passage, so nothing could be read and the score is the base weight. | None found: read the flagged passage, near “8. Representation and Warranties -----------------------------”, about 36% through the contract. |
 
 ## Liability cap
 
 - Flagged by the model, but no cap wording was found in the flagged passage — check.
 - Confidence: Medium (85%), model 0.76
-- Evidence: None found: read the flagged passage.
+- Evidence: None found: read the flagged passage, near “9. Indemnity ---------”, about 43% through the contract.
 
 ## Missing protections
 

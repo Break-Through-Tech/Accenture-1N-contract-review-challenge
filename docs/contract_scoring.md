@@ -92,8 +92,12 @@ wrong: the category was really in the contract for 56% of them, against 96% when
 rules used to score that sentence anyway, so unrelated text could move a clause's score.
 
 A clause with only fallback evidence is now **unconfirmed**. Its fallback sentence is neither scored nor
-shown, so its score is the category's base weight, and the report says "None found: read the flagged
-passage."
+shown, so its score is the category's base weight. The report says where to look instead, e.g. "None found:
+read the flagged passage, near “12.5 ASSIGNMENT”, about 63% through the contract". The heading is the last
+heading-like text within about one chunk (4,000 characters) before the flagged passage. It's a pointer, not a
+parse: on a sample of 40 train clauses it found a heading for 28, and a few of those were an earlier section
+or a capitalised word that isn't a heading. On validation, 72% of unconfirmed clauses get a heading; the
+others get the position only.
 
 **Confidence** is the share of tune clauses in the same group that were really in the contract (CUAD gold).
 The groups were fixed before measuring: wording found or not, and model probability at least 0.5 or not
@@ -124,6 +128,32 @@ only found this way. Weighting by confidence ranks slightly better but finds 6 o
 instead of 11. For a triage queue, missing a risky contract costs more than an extra review, so unconfirmed
 clauses count in full at their base weight. That ranks about the same as before, without reading unrelated
 text. The confidence is shown next to every score, so the reviewer can see which High clauses are uncertain.
+
+## Checks without risk labels
+
+`python notebooks/contract_level_checks.py` (about 1 minute) writes `label_free_checks.json` and
+`weight_sensitivity_train_tune_gold.csv`. Nothing was changed because of these results.
+
+- **The priority partly measures how long and broad a contract is.** On train + tune gold, risk points
+  correlate 0.59 with contract length and 0.84 with the number of clause types found. The median
+  Review-first contract has 70,561 characters, against 25,242 for Normal. That follows from summing points:
+  more clause types, more points.
+- **No single weight drives the queue.** Moving any one category weight by ±1 changes the priority of at
+  most 20 of the 326 train + tune contracts (6%); Renewal Term and Exclusivity matter most. Lowering
+  Uncapped Liability from 5 to 4 changes only 4, so fixing the most over-rated weight alone won't reshuffle
+  the queue much.
+- **The "renewal but no notice period" flag was mostly wrong, so it's no longer raised from model
+  output.** The classifier rarely finds a separate notice-period clause, often because the notice sits
+  inside the renewal sentence. On tune, the flag was wrong 14 of 19 times and missed 5 of 10 real cases.
+  - Five options were fixed in advance and compared on tune with the flag from gold spans: keep it; only for
+    confirmed renewals; not when the renewal wording mentions notice; both; drop it.
+  - The rule was fewest false plus missed flags. Dropping it won (10 errors, against 13–19 for the others)
+    and changed no tune priority.
+  - On validation (reported once afterwards) it removes 11 false flags; the 6 real cases go unflagged,
+    where 2 were caught before.
+  - Gold-span scoring still raises the flag, as the risk-factor table says.
+
+  The "no limitation of liability" flag stays: 5 of 38 are false on validation, and none are missed.
 
 ## Known limits
 
