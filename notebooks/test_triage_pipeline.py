@@ -50,6 +50,15 @@ class SavedModeTests(unittest.TestCase):
         self.assertIn("# Contract triage report", result["report"])
         self.assertEqual(len(result["contract"]), 1)
 
+    def test_matches_saved_evidence_detects_differences(self):
+        evidence = pd.DataFrame({"category": ["Audit Rights"], "start": [5], "end": [20], "method": ["category_regex"],
+                                 "evidence_text": ["audit at any time"], "prob": [0.9], "chunk_ids": [["c__chunk0"]]})
+        reference = evidence.assign(chunk_ids="c__chunk0")
+        self.assertTrue(P.matches_saved_evidence(evidence, reference))
+        self.assertFalse(P.matches_saved_evidence(evidence, reference.assign(prob=0.8)))
+        self.assertFalse(P.matches_saved_evidence(evidence, reference.assign(end=21)))
+        self.assertFalse(P.matches_saved_evidence(evidence, reference.iloc[:0]))
+
     def test_saved_mode_refuses_contracts_without_saved_probabilities(self):
         train_id = (REPO_DIR / "data" / "splits" / "train_contracts.txt").read_text().splitlines()[0]
         with self.assertRaisesRegex(AssertionError, "no saved probabilities"):
@@ -68,6 +77,15 @@ class LiveModeTests(unittest.TestCase):
         self.assertEqual((audit["score"], audit["risk_bucket"]), (4.0, "High"))
         self.assertIn(R.FLAG_NO_CAP, result["report"])
         self.assertIn("run live", result["report"])
+
+    def test_contract_with_no_positive_predictions(self):
+        def nothing(raw_text, **kw):
+            return fake_predict_contract(raw_text, **kw).assign(prob=0.01, predicted=False)
+        with mock.patch.object(predict, "predict_contract", nothing):
+            result = P.run_contract(self.TEXT, "toy", "live")
+        self.assertTrue(result["evidence"].empty)
+        self.assertEqual(result["contract"].iloc[0]["priority"], "Normal")   # no cap found -> never Low
+        self.assertIn("No risk-scored clause types were found.", result["report"])
 
     def test_missing_category_scores_fail_loudly(self):
         def drop_one(raw_text, **kw):

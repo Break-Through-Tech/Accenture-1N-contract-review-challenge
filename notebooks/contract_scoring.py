@@ -62,14 +62,21 @@ def _flag_list(flags) -> list[str]:
     return [f for f in flags.split(" | ") if f]
 
 
+def _scored(clause_scores: pd.DataFrame) -> pd.DataFrame:
+    """Risk-scored clauses only, with numeric columns even when there are none (an empty frame has no dtypes)."""
+    scored = clause_scores.loc[clause_scores["weight"].astype(float) > 0].copy()
+    scored["score"] = scored["score"].astype(float)
+    return scored
+
+
 def method_scores(clause_scores: pd.DataFrame, contract_ids) -> pd.DataFrame:
     """All three candidate contract scores, one row per contract (0 when nothing risk-scored was found)."""
-    scored = clause_scores[clause_scores["weight"] > 0]
+    scored = _scored(clause_scores)
     out = pd.DataFrame(index=pd.Index(sorted(set(contract_ids)), name="contract_id"))
     by_contract = scored.groupby("contract_id")
     out["risk_points"] = scored.assign(p=scored["score"].map(clause_points)).groupby("contract_id")["p"].sum()
     out["max_score"] = by_contract["score"].max()
-    out["n_high"] = scored[scored["score"] > R.MEDIUM_MAX_SCORE].groupby("contract_id").size()
+    out["n_high"] = scored.loc[scored["score"] > R.MEDIUM_MAX_SCORE].groupby("contract_id").size()
     out["n_risk_clauses"] = by_contract.size()
     return out.fillna(0)
 
@@ -108,9 +115,9 @@ def triage(clause_scores: pd.DataFrame, contract_flags: pd.DataFrame) -> pd.Data
     out = pd.DataFrame(index=m.index)
     out["risk_points"] = m["risk_points"]
     out["n_high"] = m["n_high"].astype(int)
-    scored = clause_scores[clause_scores["weight"] > 0]
-    out["n_medium"] = (scored[scored["score"].map(lambda s: R.risk_bucket(s) == "Medium")]
-                       .groupby("contract_id").size().reindex(out.index).fillna(0).astype(int))
+    scored = _scored(clause_scores)
+    medium = (scored["score"] > R.LOW_MAX_SCORE) & (scored["score"] <= R.MEDIUM_MAX_SCORE)
+    out["n_medium"] = scored.loc[medium].groupby("contract_id").size().reindex(out.index).fillna(0).astype(int)
     out["n_risk_clauses"] = m["n_risk_clauses"].astype(int)
     out["max_score"] = m["max_score"]
     out["top_category"] = flags["top_category"].fillna("")
@@ -137,7 +144,7 @@ def compare_methods(clause_scores: pd.DataFrame, contract_ids, reps: int = 30, s
       (one clause dropped per contract, or 20% of clauses dropped at random), averaged over ``reps``;
     - spearman_with_n_clauses: how much the score just counts clause types (higher = more length-driven).
     """
-    scored = clause_scores[clause_scores["weight"] > 0].reset_index(drop=True)
+    scored = _scored(clause_scores).reset_index(drop=True)
     full = method_scores(scored, contract_ids)
     kept = {m: ([], []) for m in METHODS}
     for rep in range(reps):
@@ -174,21 +181,23 @@ def _md(text: str) -> str:
 
 
 def render_report(contract_id: str, contract: pd.Series, clause_scores: pd.DataFrame,
-                  found_categories, source: str, guessed_evidence=frozenset()) -> str:
+                  found_categories, source: str, guessed_evidence=frozenset(), n_contracts: int | None = None) -> str:
     """Markdown report for one contract: score, priority, flagged clauses, liability cap, missing protections.
 
     ``contract`` is the contract's row from ``triage``. ``found_categories`` is every category found in the
     contract, including ones that aren't risk-scored. ``source`` says where the clauses came from.
     ``guessed_evidence`` holds the categories whose evidence is only a fallback sentence (no category
     keywords matched, #32), which the report marks so nobody mistakes it for the clause itself.
+    ``n_contracts``: size of the queue the contract was ranked in; the rank is shown only when it's given.
     """
     mine = clause_scores[clause_scores["contract_id"] == contract_id]
-    scored = mine[mine["weight"] > 0].sort_values(["score", "weight", "category"], ascending=[False, False, True])
+    scored = _scored(mine).sort_values(["score", "weight", "category"], ascending=[False, False, True])
     cap = mine[mine["category"] == R.CAP]
     lines = [
         f"# Contract triage report: {_md(contract_id)}",
         "",
-        f"- **Review priority: {contract['priority']}** (rank {contract['rank']}). {contract['priority_reason']}",
+        f"- **Review priority: {contract['priority']}**"
+        + (f" (rank {contract['rank']} of {n_contracts})" if n_contracts else "") + f". {contract['priority_reason']}",
         f"- **Risk points: {contract['risk_points']:g}** from {_plural(contract['n_risk_clauses'], 'risk clause type')} "
         f"found ({contract['n_high']} High, {contract['n_medium']} Medium).",
         f"- Clauses from: {source}.",
@@ -291,7 +300,8 @@ def main() -> None:
     source = "ModernBERT ensemble_top2 predictions with regex evidence sentences (saved, issue #32)"
     for cid in pick_sample_contracts(v_table):
         row = v_table.set_index("contract_id").loc[cid].copy()
-        report = render_report(cid, row, v_clauses, found.get(cid, set()), source, guessed.get(cid, frozenset()))
+        report = render_report(cid, row, v_clauses, found.get(cid, set()), source, guessed.get(cid, frozenset()),
+                               n_contracts=len(v_table))
         name = re.sub(r"[^A-Za-z0-9]+", "_", cid)[:80].strip("_")
         path = out / "sample_reports" / f"{row['priority'].lower().replace(' ', '_')}__{name}.md"
         path.write_text(report, encoding="utf-8")

@@ -1,6 +1,6 @@
 # Contract triage report: SUMMAFOURINC\_06\_19\_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT
 
-- **Review priority: Normal** (rank 47). 4 risk points (1 High clause).
+- **Review priority: Normal** (rank 47 of 82). 4 risk points (1 High clause).
 - **Risk points: 4** from 4 risk clause types found (1 High, 1 Medium).
 - Clauses from: ModernBERT ensemble_top2 predictions with regex evidence sentences (saved, issue #32).
 

@@ -1,6 +1,6 @@
 # Contract triage report: GOCALLINC\_03\_30\_2000-EX-10.7-Promotion Agreement
 
-- **Review priority: Low** (rank 80). 0 risk points, no High clause and no missing protection.
+- **Review priority: Low** (rank 80 of 82). 0 risk points, no High clause and no missing protection.
 - **Risk points: 0** from 1 risk clause type found (0 High, 0 Medium).
 - Clauses from: ModernBERT ensemble_top2 predictions with regex evidence sentences (saved, issue #32).
 

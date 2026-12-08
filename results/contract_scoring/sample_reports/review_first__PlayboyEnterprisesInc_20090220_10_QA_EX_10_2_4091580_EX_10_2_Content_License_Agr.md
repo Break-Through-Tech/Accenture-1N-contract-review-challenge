@@ -1,6 +1,6 @@
 # Contract triage report: PlayboyEnterprisesInc\_20090220\_10-QA\_EX-10.2\_4091580\_EX-10.2\_Content License Agreement\_ Marketing Agreement\_ Sales-Purchase Agreement1
 
-- **Review priority: Review first** (rank 1). 14 risk points (Review first from 8).
+- **Review priority: Review first** (rank 1 of 82). 14 risk points (Review first from 8).
 - **Risk points: 14** from 10 risk clause types found (5 High, 2 Medium).
 - Clauses from: ModernBERT ensemble_top2 predictions with regex evidence sentences (saved, issue #32).
 
