@@ -8,8 +8,6 @@ Run from the repository root:
 from __future__ import annotations
 
 import argparse
-import json
-import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -25,54 +23,22 @@ BUCKETS = ("Low", "Medium", "High")
 SEMANTIC_CUTOFFS = (2, 3)
 
 
-def _category_from_qa(qa_id: str, contract_id: str) -> str:
-    prefix = f"{contract_id}__"
-    if not qa_id.startswith(prefix):
-        raise ValueError(f"Q&A id does not start with its contract title: {qa_id!r}")
-    encoded = re.sub(r"_\d+$", "", qa_id[len(prefix):])
-    matches = [category for category in R.ALL_CATEGORIES
-               if encoded in (category, category.replace(" ", "_"))]
-    if len(matches) != 1:
-        raise ValueError(f"could not map Q&A id to one CUAD category: {qa_id!r}")
-    return matches[0]
+def load_gold(data_file: Path, contract_ids: set[str]) -> pd.DataFrame:
+    """Gold answer spans for the requested contracts, cleaned exactly like the contract text the model and the rules
+    see (``risk_validation_set.load_gold_spans``, also used by #36, #37 and #39).
 
-
-def load_raw_gold(data_file: Path, contract_ids: set[str]) -> pd.DataFrame:
-    """Load exact answer spans for the requested contracts from the tracked CUAD source."""
-    data = json.loads(data_file.read_text(encoding="utf-8"))["data"]
-    titles = [record["title"].strip() for record in data]
-    if len(titles) != len(set(titles)):
-        raise ValueError("CUAD source contains duplicate contract titles")
-    missing = contract_ids - set(titles)
-    if missing:
-        raise ValueError(f"split contract ids are missing from CUAD source: {sorted(missing)[:3]}")
-
-    rows = []
-    for record in data:
-        contract_id = record["title"].strip()
-        if contract_id not in contract_ids:
-            continue
-        for paragraph in record["paragraphs"]:
-            context = paragraph["context"]
-            for qa in paragraph["qas"]:
-                category = _category_from_qa(qa["id"], record["title"])
-                if qa["is_impossible"]:
-                    continue
-                for answer in qa["answers"]:
-                    text = answer["text"]
-                    start = answer["answer_start"]
-                    if context[start:start + len(text)] != text:
-                        raise ValueError(f"gold answer offset does not match source text: {qa['id']!r}")
-                    rows.append({"contract_id": contract_id, "category": category, "evidence_text": text})
-    return pd.DataFrame(rows, columns=["contract_id", "category", "evidence_text"])
+    Raw CUAD answer text differs from the cleaned text in 1,431 of 7,108 train spans (whitespace, quotes,
+    page artifacts), which changed the score of 13 train clauses.
+    """
+    from risk_validation_set import load_gold_spans
+    gold = load_gold_spans(data_file, contract_ids)
+    return gold[["contract_id", "category", "evidence_text"]].reset_index(drop=True)
 
 
 def _split_ids(split: str) -> list[str]:
-    path = SPLITS_DIR / f"{split}_contracts.txt"
-    ids = [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if len(ids) != len(set(ids)):
-        raise ValueError(f"duplicate contract ids in {split} split")
-    return ids
+    """Contract ids exactly as in the split file (some CUAD titles end in a space, so ids aren't stripped)."""
+    from risk_validation_set import read_ids
+    return read_ids(SPLITS_DIR / f"{split}_contracts.txt")
 
 
 def _bucket(score: float, cutoffs: tuple[int, int]) -> str:
@@ -167,7 +133,7 @@ def _plot_score_distribution(distributions: pd.DataFrame, tertile_cutoffs: tuple
 def run_analysis(data_file: Path = TRAIN_DATA, output_dir: Path = OUTPUT_DIR) -> tuple[int, int]:
     splits = {name: _split_ids(name) for name in ("train", "tune", "val")}
     all_ids = set().union(*(set(ids) for ids in splits.values()))
-    gold = load_raw_gold(data_file, all_ids)
+    gold = load_gold(data_file, all_ids)
     scored_splits = {}
     for split, ids in splits.items():
         evidence = gold[gold["contract_id"].isin(ids)]

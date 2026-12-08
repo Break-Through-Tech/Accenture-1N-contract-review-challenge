@@ -66,10 +66,9 @@ The comparison is in `results/contract_scoring/method_comparison.csv`.
 `render_report` writes one Markdown report per contract:
 
 1. **Priority and risk points**, with the reason for the priority.
-2. **Flagged clauses**, highest score first. For each: category, bucket, score, every reason behind the
-   score (with the matched words quoted), the model probability, and an evidence snippet. If the evidence
-   is only #32's fallback sentence (no wording typical of the clause was found), the row says so, so
-   nobody mistakes it for the clause.
+2. **Flagged clauses**, highest score first. For each: category, bucket, score, **confidence**, every
+   reason behind the score (with the matched words quoted), and an evidence snippet. Unconfirmed clauses
+   (only #32's fallback sentence, see below) show no evidence.
 3. **Liability cap**: the Cap On Liability flags (amount found, no amount, many exclusions), with evidence.
 4. **Missing protections**: the "Not found — check" flags.
 5. **Also found (not risk-scored)**: the other categories the model found.
@@ -81,6 +80,50 @@ first Low one.
 Reproduce from the repository root (about 2 minutes, most of it reading the CUAD JSON):
 
     python notebooks/contract_scoring.py
+
+## Confidence and unconfirmed clauses
+
+Code: `notebooks/clause_confidence.py`; numbers: `results/clause_confidence/`. Everything here was
+measured and chosen on the 66 tune contracts.
+
+When #32 finds no wording typical of a flagged category in the chunk, it falls back to the chunk's longest
+sentence. On tune that sentence overlapped the real clause only 13% of the time, and these flags are often
+wrong: the category was really in the contract for 56% of them, against 96% when wording was found. The
+rules used to score that sentence anyway, so unrelated text could move a clause's score.
+
+A clause with only fallback evidence is now **unconfirmed**. Its fallback sentence is neither scored nor
+shown, so its score is the category's base weight, and the report says "None found: read the flagged
+passage."
+
+**Confidence** is the share of tune clauses in the same group that were really in the contract (CUAD gold).
+The groups were fixed before measuring: wording found or not, and model probability at least 0.5 or not
+(the rules' existing low-confidence line). Labels are High ≥ 90%, Medium ≥ 60%, otherwise Low.
+
+| Wording found | Model probability | Tune clauses | Really in contract | Label |
+|---|---|---|---|---|
+| yes | ≥ 0.5 | 560 | 97% | High |
+| yes | < 0.5 | 42 | 81% | Medium |
+| no | ≥ 0.5 | 113 | 85% | Medium |
+| no | < 0.5 | 218 | 42% | Low |
+
+Confidence says whether the clause is *there*. It doesn't say whether the rules scored it right; that is
+#37's question, and the answer there is "only weakly".
+
+**How much unconfirmed clauses count** (`UNCONFIRMED_POLICY`). Each option was compared with the queue built
+from the gold spans of the same tune contracts (`policy_comparison_tune.csv`):
+
+| Unconfirmed clauses | Spearman (points vs gold) | Same priority (of 66) | Gold Review first found (of 14) | Extra Review first |
+|---|---|---|---|---|
+| Score the fallback sentence (before) | 0.860 | 52 | 11 | 8 |
+| **Count at base weight (chosen)** | 0.863 | 51 | 11 | 9 |
+| Don't count | 0.803 | 42 | 1 | 2 |
+| Count × confidence | 0.870 | 53 | 6 | 2 |
+
+Dropping unconfirmed clauses loses almost every Review-first contract, because many real risky clauses are
+only found this way. Weighting by confidence ranks slightly better but finds 6 of 14 Review-first contracts
+instead of 11. For a triage queue, missing a risky contract costs more than an extra review, so unconfirmed
+clauses count in full at their base weight. That ranks about the same as before, without reading unrelated
+text. The confidence is shown next to every score, so the reviewer can see which High clauses are uncertain.
 
 ## Known limits
 

@@ -20,7 +20,11 @@ tiktoken>=0.5        # old cl100k token counting: tokenizer_gap_check.py, main_p
 chunking_evaluation @ git+https://github.com/brandonstarxel/chunking_evaluation.git  # chunkers used in chunking_util.py, main_pipeline.ipynb, alec-eda-01.ipynb
 backoff>=2.2          # imported by chunking_evaluation but not declared in its own dependencies
 chromadb>=0.5        # local embedding function for the semantic chunkers in alec-eda-01.ipynb
-transformers>=4.48       # ModernBERT (answerdotai/ModernBERT-base) tokenizer for chunking + model; first release with ModernBERT (works on 4.x and 5.x)
+# ModernBERT (answerdotai/ModernBERT-base) tokenizer for chunking + model; 4.48 is the first release with ModernBERT.
+# Intel Macs are stuck on torch 2.2 (below), and transformers 5.x refuses to load models with torch < 2.6
+# ("PyTorch was not found"), so they get 4.49.0, checked end to end with torch 2.2.2 (docs/triage_pipeline.md).
+transformers==4.49.0 ; sys_platform == "darwin" and platform_machine == "x86_64"
+transformers>=4.48 ; sys_platform != "darwin" or platform_machine != "x86_64"
 datasets>=2.19,<3.0      # Hugging Face dataset conversion for chunk-level tokenized training batches
 accelerate>=0.26         # required by transformers' Trainer for fine-tuning
 

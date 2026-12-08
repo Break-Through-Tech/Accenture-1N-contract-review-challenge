@@ -17,31 +17,31 @@
     "mean_abs_score_gap": 0.5789473684210527
   },
   "rules_vs_each_annotator_mean": {
-    "spearman": 0.26031369312795893,
-    "cohen_kappa": 0.09837170248140448,
+    "spearman": 0.22703115795206733,
+    "cohen_kappa": 0.097326674773153,
     "exact_bucket_match": 0.3859649122807018,
-    "mean_abs_score_gap": 1.131578947368421
+    "mean_abs_score_gap": 1.1578947368421053
   },
   "rules_vs_consensus_gold": {
-    "spearman": 0.3033108410927025,
-    "cohen_kappa": 0.12397540983606554,
+    "spearman": 0.2728571560707742,
+    "cohen_kappa": 0.12127440904419322,
     "exact_bucket_match": 0.40789473684210525,
-    "mean_abs_score_gap": 1.0789473684210527
+    "mean_abs_score_gap": 1.105263157894737
   },
   "rules_vs_consensus_gold_95ci": {
     "spearman": [
-      0.07313099968205257,
-      0.5027872568865978
+      0.035371955218483415,
+      0.47128426218663194
     ],
     "cohen_kappa": [
-      -0.022878739635332088,
-      0.2754476833319136
+      -0.026019251938954206,
+      0.27451118010370923
     ]
   },
   "bucket_counts": {
     "rules": {
-      "Low": 26,
-      "Medium": 17,
+      "Low": 27,
+      "Medium": 16,
       "High": 33
     },
     "consensus": {
@@ -54,18 +54,18 @@
     "clauses_found_by_model": 57,
     "clauses_missed_by_model": 19,
     "rules_vs_consensus_model_evidence": {
-      "spearman": 0.3911174524076817,
-      "cohen_kappa": 0.2597402597402598,
-      "exact_bucket_match": 0.5087719298245614,
-      "mean_abs_score_gap": 1.0
-    },
-    "rules_vs_consensus_gold_same_clauses": {
-      "spearman": 0.40007268750303876,
-      "cohen_kappa": 0.20168067226890757,
-      "exact_bucket_match": 0.47368421052631576,
+      "spearman": 0.3529490612238157,
+      "cohen_kappa": 0.22829131652661064,
+      "exact_bucket_match": 0.49122807017543857,
       "mean_abs_score_gap": 1.0350877192982457
     },
+    "rules_vs_consensus_gold_same_clauses": {
+      "spearman": 0.3568091385676858,
+      "cohen_kappa": 0.19793621013133206,
+      "exact_bucket_match": 0.47368421052631576,
+      "mean_abs_score_gap": 1.0701754385964912
+    },
     "gold_vs_model_rule_score_same": 0.8070175438596491,
-    "gold_vs_model_rule_bucket_same": 0.8421052631578947
+    "gold_vs_model_rule_bucket_same": 0.8596491228070176
   }
 }

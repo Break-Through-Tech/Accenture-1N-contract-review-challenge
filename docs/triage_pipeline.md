@@ -85,7 +85,8 @@ Install `requirements.txt`, download the two run folders, then pass `--model-roo
 
 **Intel Mac:** torch 2.2 is the last release with Intel-Mac wheels, and transformers 5.x refuses to load
 models with torch below 2.6. It prints "PyTorch was not found" and live mode fails. Saved mode is
-unaffected. To run live on an Intel Mac, install a transformers 4.x release that still supports torch 2.2:
+unaffected. `requirements.txt` now installs transformers 4.49.0 on Intel Macs only. An environment set up
+before that change still has 5.x; fix it with:
 
 ```bash
 pip install "torch==2.2.2" "transformers==4.49.0" "numpy<2"
@@ -100,5 +101,5 @@ use current torch and transformers.
 - Live mode hasn't been run here with the real weights, which weren't available. The saved-mode check
   covers everything after the model, and `predict_check.py` (#31) already checked that the weights
   reproduce the saved probabilities.
-- Evidence is sentence-level and can be a fallback sentence. The report marks those (see
-  `docs/contract_scoring.md`).
+- Evidence is sentence-level. A clause whose only evidence is #32's fallback sentence is "unconfirmed": it
+  isn't scored from that sentence or shown, and its confidence is lower (see `docs/contract_scoring.md`).

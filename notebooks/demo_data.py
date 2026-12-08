@@ -5,7 +5,10 @@ Everything comes from files already in the repo, so the demo needs no GPU and no
 - model output: results/evidence_span_extraction/regex/predictions.csv (#32). Clauses the ModernBERT ensemble
   (ensemble_top2, per-category cutoffs picked on tune) found in the 82 validation contracts, with regex-picked
   evidence sentences and character offsets into the cleaned contract text.
-- risk: risk_rules.score_contracts (#33) scores those clauses and adds the "Not found - check" flags.
+- risk: clause_confidence.score_with_confidence scores those clauses with risk_rules (#33), adds the "Not found -
+  check" flags and a confidence per clause; a clause whose only evidence is #32's fallback sentence is
+  "unconfirmed" and that sentence is neither scored nor shown. contract_scoring.triage (#39) gives each contract
+  its risk points and review priority.
 - contract text and the CUAD expert labels: data/cuad/train_separate_questions.json, cleaned with cuad_cleaning
   exactly as in training, so the evidence offsets line up.
 
@@ -20,6 +23,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import clause_confidence as CC
+import contract_scoring as C
 import risk_rules as R
 from cuad_cleaning import clean_text_with_map
 from risk_validation_set import CUAD_JSON, VAL_IDS, load_gold_spans, read_ids
@@ -75,22 +80,32 @@ def add_buckets(clause_scores: pd.DataFrame) -> pd.DataFrame:
 
 
 def review_queue(clause_scores: pd.DataFrame, contract_flags: pd.DataFrame) -> pd.DataFrame:
-    """Provisional review order: highest clause score, then number of High clauses, then number of risk clauses.
+    """Review order and priority from the contract-level triage score (#39, ``contract_scoring.triage``).
 
-    A stand-in until the contract-level triage score from #39 is merged; it is an ordering, not a priority label.
     ``clause_scores`` must already have the ``bucket`` column from ``add_buckets``.
     """
+    table = C.triage(clause_scores, contract_flags)
     scored = clause_scores[clause_scores["weight"] > 0]
-    n_high = scored[scored["bucket"] == "High"].groupby("contract_id").size()
-    queue = contract_flags.copy()
-    queue["n_high_clauses"] = queue["contract_id"].map(n_high).fillna(0).astype(int)
-    queue["n_not_found_flags"] = queue["not_found_flags"].map(lambda s: len([f for f in s.split(" | ") if f]))
+    unconfirmed = scored[~scored["confirmed"]].groupby("contract_id").size()
+    queue = table.rename(columns={"n_high": "n_high_clauses", "n_missing": "n_not_found_flags"})
+    queue["n_unconfirmed"] = queue["contract_id"].map(unconfirmed).fillna(0).astype(int)
     queue["highest_bucket"] = [R.risk_bucket(s) if s > 0 else "None found" for s in queue["max_score"]]
-    queue = queue.sort_values(["max_score", "n_high_clauses", "n_risk_clauses", "contract_id"],
-                              ascending=[False, False, False, True]).reset_index(drop=True)
-    queue.insert(0, "rank", range(1, len(queue) + 1))
-    return queue[["rank", "contract_id", "highest_bucket", "max_score", "n_high_clauses", "n_risk_clauses",
-                  "top_category", "n_not_found_flags", "not_found_flags"]]
+    return queue[["rank", "contract_id", "priority", "priority_reason", "risk_points", "highest_bucket", "max_score",
+                  "n_high_clauses", "n_risk_clauses", "n_unconfirmed", "top_category", "n_not_found_flags",
+                  "not_found_flags"]]
+
+
+def other_clauses(spans: pd.DataFrame) -> pd.DataFrame:
+    """Found categories that aren't risk-scored, for one contract: confidence and the first confirmed evidence."""
+    other = spans[~spans["category"].isin(set(R.RULES) | {R.CAP})]
+    rows = []
+    for s in CC.clause_status(other).itertuples(index=False):
+        mine = other[(other["category"] == s.category) & (other["method"] != FALLBACK_METHOD)]
+        conf = CC.confidence(s.confirmed, s.prob)
+        rows.append({"category": s.category, "confidence": conf,
+                     "confidence_label": CC.confidence_label(conf),
+                     "evidence": mine["evidence_text"].iloc[0] if len(mine) else "None found (unconfirmed)"})
+    return pd.DataFrame(rows, columns=["category", "confidence", "confidence_label", "evidence"])
 
 
 def category_status(contract_id: str, pred: pd.DataFrame, gold: pd.DataFrame) -> pd.DataFrame:
@@ -155,7 +170,7 @@ def load_demo_data():
     assert set(pred["contract_id"]) <= set(ids), "predictions include contracts outside the validation split"
     texts = load_contract_texts(ids)
     check_offsets(pred, texts)
-    clause_scores, contract_flags = R.score_contracts(pred, ids)
+    clause_scores, contract_flags = CC.score_with_confidence(pred, ids)
     clause_scores = add_buckets(clause_scores)
     queue = review_queue(clause_scores, contract_flags)
     gold = load_gold_categories(ids)

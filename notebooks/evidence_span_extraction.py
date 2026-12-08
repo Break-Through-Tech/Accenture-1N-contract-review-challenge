@@ -26,12 +26,25 @@ OUTPUT_DIR = RESULTS_DIR / "evidence_span_extraction"
 ENSEMBLE_RUNS = ("modernbert_v2_biasinit", "modernbert_v1_6ep")
 EXPECTED_CATEGORIES = 41
 
+# Generic ways dates and company names are written, for the date and party categories, whose specific cues
+# ("dated as of", "by and between") miss most real spans: "March 1, 2020", "the 15th day of March, 2020",
+# "03/01/2020", "Acme Holdings, Inc.". Written from those formats, not tuned on any split.
+_MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+          r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
+DATE_CUES = (
+    rf"\b{_MONTH}\s+\d{{1,2}}(?:st|nd|rd|th)?,?\s+\d{{4}}\b",
+    rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?{_MONTH},?\s+\d{{4}}\b",
+    r"\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b",
+    r"\bday of\b",
+)
+ENTITY_CUES = (r"\b(?:inc|llc|l\.l\.c|ltd|corp|corporation|limited|l\.p|plc|gmbh|s\.a|n\.v|b\.v)\b\.?",)
+
 # These are localization cues only. The chunk classifier remains responsible
 # for deciding whether the category is present in a chunk.
 CATEGORY_CUES = {
     "Affiliate License-Licensee": (r"\blicensee'?s? affiliates?\b", r"\blicensee affiliates?\b"),
     "Affiliate License-Licensor": (r"\blicensor'?s? affiliates?\b", r"\blicensor affiliates?\b"),
-    "Agreement Date": (r"\bdated as of\b", r"\bmade (?:as of|on)\b", r"\bentered into (?:as of|on)\b"),
+    "Agreement Date": (r"\bdated as of\b", r"\bmade (?:as of|on)\b", r"\bentered into (?:as of|on)\b", *DATE_CUES),
     "Anti-Assignment": (r"\bassign(?:ment|ed)?\b", r"\btransfer(?:red)?\b.{0,60}\bconsent\b"),
     "Audit Rights": (r"\baudit\b", r"\binspect\b.{0,50}\b(?:books|records|premises)\b"),
     "Cap On Liability": (r"\bcap on liability\b", r"\blimitation of liability\b", r"\bliability\b.{0,50}\bcap\b"),
@@ -39,9 +52,9 @@ CATEGORY_CUES = {
     "Competitive Restriction Exception": (r"\bexception\b.{0,60}\b(?:compete|exclusiv|solicit)\b", r"\bcarve[- ]?out\b"),
     "Covenant Not To Sue": (r"\bcovenant not to sue\b", r"\bwaive.{0,40}\bclaim\b"),
     "Document Name": (r"\b(?:agreement|contract)\b",),
-    "Effective Date": (r"\beffective date\b", r"\beffective as of\b", r"\bcommencement date\b"),
+    "Effective Date": (r"\beffective date\b", r"\beffective as of\b", r"\bcommencement date\b", *DATE_CUES),
     "Exclusivity": (r"\bexclusiv(?:e|ity|ely)\b", r"\bsole supplier\b", r"\ball requirements\b"),
-    "Expiration Date": (r"\bexpiration\b", r"\bexpire[sd]?\b", r"\binitial term\b"),
+    "Expiration Date": (r"\bexpiration\b", r"\bexpire[sd]?\b", r"\binitial term\b", *DATE_CUES),
     "Governing Law": (r"\bgoverned by\b", r"\bgoverning law\b", r"\blaws of\b", r"\bchoice of law\b"),
     "Insurance": (r"\binsurance\b", r"\binsured\b", r"\bcoverage\b"),
     "Ip Ownership Assignment": (r"\bassign(?:ment)?\b.{0,60}\b(?:intellectual property|ownership|title)\b",
@@ -65,7 +78,8 @@ CATEGORY_CUES = {
                                  r"\bsublicen[cs]e\b"),
     "Notice Period To Terminate Renewal": (r"\bnon[- ]renewal\b", r"\bnotice\b.{0,60}\brenewal\b",
                                            r"\bterminate\b.{0,60}\brenewal\b"),
-    "Parties": (r"\bby and between\b", r"\bparties hereto\b", r"\b(?:company|customer|client)\b.{0,40}\b(inc\.?|llc|ltd\.?)\b"),
+    "Parties": (r"\bby and between\b", r"\bparties hereto\b", r"\b(?:company|customer|client)\b.{0,40}\b(inc\.?|llc|ltd\.?)\b",
+                *ENTITY_CUES),
     "Post-Termination Services": (r"\bafter (?:the )?(?:termination|expiration)\b", r"\bpost[- ]termination\b",
                                   r"\btransition assistance\b"),
     "Price Restrictions": (r"\bprice\b.{0,60}\b(?:increase|decrease|change|adjust)\b",
