@@ -1,6 +1,6 @@
 # Accenture Contract Review Challenge
 
-> 💡 **Note for the team:** This README will be updated throughout AI Studio as the project progresses. Sections that are still in development retain the original template guidance for future completion.
+A contract triage tool built on the CUAD dataset: it finds the clauses that matter in a contract, scores their risk with written reasons, and tells a reviewer which contracts to open first.
 
 ---
 
@@ -8,95 +8,130 @@
 
 | Name           | GitHub Handle    | Contribution |
 | -------------- | ---------------- | ------------ |
-| Albert Yorn    | @albrtyrn        |              |
-| Josiah De Leon | @josweon         |              |
-| Alec Borque    | @AlecDerinBorque |              |
-| Dunni DK.      | @dunni14.        |              |
-| Isabella W     | @isa9955         |              |
-| Arielle M.     | @ariellemak      |              |
+| Albert Yorn    | @albrtyrn        | Sized chunks with the ModernBERT tokenizer, fine-tuned ModernBERT and ran the class-imbalance experiments, built the inference pipeline (`predict.py`) |
+| Josiah De Leon | @josweon         | Data schema docs, ModernBERT training smoke test, targeted improvement experiments, evidence span extraction, risk bucket thresholds |
+| Alec Borque    | @AlecDerinBorque | Data loading, cleaning, EDA and chunking; error analysis and threshold tuning; risk rules engine, contract triage score, end-to-end pipeline, rule validation and the November review |
+| Dunni DK       | @Dunni14         | Per-category threshold tuning for the TF-IDF baseline, the risk-factor table behind the risk layer, environment fixes, README results |
+| Isabella W     | @isa9955         | Team risk validation set (sample, annotation guide, agreement analysis) and the Streamlit demo |
+| Arielle M.     | @ariellemak      | EDA visualizations and the Phase 7B error analysis |
+
 ---
 
 ## 🎯 **Project Highlights**
 
-**Example:**
-
-* Developed a machine learning model using `[model type/technique]` to address `[challenge project task]`.
-* Achieved `[key metric or result]`, demonstrating `[value or impact]` for `[host company]`.
-* Generated actionable insights to inform business decisions at `[host company or stakeholders]`.
-* Implemented `[specific methodology]` to address industry constraints or expectations.
+* Fine-tuned **ModernBERT-base** to detect all **41 CUAD clause types** in long commercial contracts. Our final ensemble reaches **0.59 macro AP** on validation, against **0.41** for a TF-IDF + logistic regression baseline.
+* Found that **bias initialization** (starting each category's output at its real positive rate) was the biggest single gain: **+0.11 macro AP** over plain fine-tuning, and more than training twice as long gave.
+* Built an **end-to-end triage pipeline** that turns a raw contract into a ranked review list with a clause-level risk score, the evidence sentence and the reason behind every flag. It ran on all 82 validation contracts in 0.3 to 8 seconds each without a GPU.
+* Kept the evaluation **leak-free**: every model, cutoff and rule was chosen on train or tune contracts, and the 102-contract test set is untouched.
 
 ---
 
 ## 👩🏽‍💻 **Setup and Installation**
 
-**Provide step-by-step instructions so someone else can run your code and reproduce your results. Depending on your setup, include:**
+**1. Clone the repository**
 
-* How to clone the repository
-* How to install dependencies
-* How to set up the environment
-* How to access the dataset(s)
-* How to run the notebook or scripts
+```bash
+git clone https://github.com/Break-Through-Tech/Accenture-1N-contract-review-challenge.git
+cd Accenture-1N-contract-review-challenge
+```
+
+**2. Create a Python 3.11 or 3.12 environment and install dependencies**
+
+`requirements.txt` pins NumPy below 2, which has no ready-made packages for Python 3.13+.
+
+```bash
+python3.11 -m venv .venv          # Windows: py -3.11 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**3. Data**
+
+CUAD v1 is already in [`data/cuad/`](data/cuad/README.md), so there's nothing to download. The contract-level splits are in [`data/splits/`](data/splits) (260 train / 66 tune / 82 validation contracts). The processed chunks in `data/processed/` aren't committed: run [`notebooks/main_pipeline.ipynb`](notebooks/main_pipeline.ipynb) to rebuild them if you want to retrain.
+
+**4. Run it**
+
+No GPU or model weights are needed for the 82 validation contracts, because they run from saved model output.
+
+```bash
+# Interactive demo: one contract end to end, plus the ranked review queue
+streamlit run notebooks/demo_app.py
+
+# Triage report for one validation contract
+python notebooks/triage_pipeline.py --contract-id "ABILITYINC_06_15_2020-EX-4.25-SERVICES AGREEMENT"
+
+# All 82 validation contracts
+python notebooks/triage_pipeline.py --all-val
+
+# Tests
+python -m unittest discover -s notebooks -p "test_*.py"
+```
+
+New contracts (`--text-file`) need the fine-tuned weights, which aren't in the repo. See [`docs/triage_pipeline.md`](docs/triage_pipeline.md) for where to get them and how to run on Colab. Training runs on a Colab GPU with [`notebooks/modernbert_finetune_colab.ipynb`](notebooks/modernbert_finetune_colab.ipynb).
 
 ---
 
 ## 🏗️ **Project Overview**
 
-This project is part of the **Break Through Tech AI Program** and is being completed in partnership with **Accenture**.
+This project is part of the **Break Through Tech AI Program**, completed in partnership with **Accenture**.
 
-The goal of the project is to build a machine learning system that can assist with **contract review and risk identification**. Using the **Contract Understanding Atticus Dataset (CUAD)**, the project focuses on identifying important contractual clauses and supporting the automated analysis of legal agreements.
+Legal and procurement teams review thousands of contracts to find the few clauses that carry real risk, such as uncapped liability, non-competes or automatic renewals. A reviewer facing hundreds of contracts can't give every page equal attention, and one missed clause can be expensive. Our goal was an **auditable triage tool**: one that doesn't replace a lawyer, but tells the reviewer where to look first and why.
 
-The project will explore a pipeline that can:
+Using the **Contract Understanding Atticus Dataset (CUAD)**, the pipeline:
 
-* Detect and classify clauses within contracts.
-* Identify contract language associated with predefined legal categories.
-* Evaluate model performance across different clause types.
-* Support downstream contract triage and risk-review workflows.
-
-Contract review is traditionally a time-intensive process requiring manual analysis of large legal documents. A reliable automated system could help reduce review time, surface potentially important clauses earlier, and support legal and business teams in prioritizing contracts that require closer examination.
+1. **Cleans and chunks** each contract into pieces the model can read.
+2. **Detects clauses** with a fine-tuned ModernBERT classifier (41 clause types).
+3. **Picks the evidence sentence** behind each flag.
+4. **Scores each clause's risk** from 1 to 5 with rules built from our risk-factor table, and buckets it Low, Medium or High.
+5. **Ranks the contract** as Review first, Normal or Low, and writes a report a reviewer can check.
 
 ---
 
 ## 📊 **Data Exploration**
 
-The project uses the **Contract Understanding Atticus Dataset (CUAD)**, a legal contract dataset designed for machine learning research in contract review.
+CUAD v1 has **510 commercial contracts** annotated by legal experts for **41 clause categories**, stored as SQuAD-style JSON with character offsets for each clause ([`data/cuad/DATA_GUIDE.md`](data/cuad/DATA_GUIDE.md)).
 
-CUAD contains:
+**What we found**
 
-* **510 commercial contracts**
-* **41 legal clause categories**
-* Human-annotated contract clauses and associated labels
-* Official training and testing splits
+* **Severe class imbalance.** Only **2.37%** of (chunk, category) pairs are positive, and **10 categories** have fewer than 50 training positives. Predicting "no clause" everywhere would be 97.6% accurate, so we chose models by **average precision (AP)** and report F1, not accuracy.
+* **Contracts are long and vary widely.** Validation contracts alone run from about 1,000 to 233,000 characters (1 to 104 chunks), far beyond what a model reads in one pass.
+* **Some labels look loose or inconsistent.** Error analysis found "false positives" that contain explicit clause wording, which points to missing or uneven gold labels in places.
 
-Initial work will focus on understanding the structure of the dataset, examining the distribution of clause categories, and identifying challenges such as **class imbalance** and variation in contract language.
+**How we prepared it**
 
-**You might consider describing the following (as applicable):**
+* **Offset-preserving cleaning:** removed extra whitespace and page-number boilerplate while keeping a character map, so every CUAD answer span still lines up with the cleaned text.
+* **Tokenizer-aligned chunking:** split contracts with ModernBERT's own tokenizer into 750-token windows with a 187-token overlap (768 tokens max input). **99.7%** of labeled clauses stay intact inside a chunk. An earlier version sized chunks with a different tokenizer and let some run past the model's limit, so we rebuilt it and added a truncation check.
+* **Leak-free splits:** split at the **contract level** (260 train / 66 tune / 82 validation from the official training set), so no contract appears in two splits. The official 102-contract test set is kept for one final evaluation.
 
-* Data exploration and preprocessing approaches
-* Insights from your Exploratory Data Analysis (EDA)
-* Challenges and assumptions when working with the dataset(s)
-
-**Potential visualizations to include:**
-
-* Plots, charts, heatmaps, feature visualizations, sample dataset images
+EDA notebooks: [`notebooks/eda.ipynb`](notebooks/eda.ipynb), [`notebooks/eda2.ipynb`](notebooks/eda2.ipynb) and [`notebooks/main_pipeline.ipynb`](notebooks/main_pipeline.ipynb).
 
 ---
 
 ## 🧠 **Model Development**
 
-The initial modeling phase will establish a simple baseline before exploring more advanced approaches.
+**Baseline.** TF-IDF features with one logistic regression per category, with per-category cutoffs tuned on the tune contracts.
 
-The current planned baseline is:
+**Transformer.** We fine-tuned [`answerdotai/ModernBERT-base`](https://huggingface.co/answerdotai/ModernBERT-base) as a multi-label classifier with 41 independent sigmoid outputs, one per category, on chunk-level labels. All runs share the same data, code and settings (learning rate 5e-5, effective batch 16, 3 epochs, seed 0, A100 GPU) and change one thing at a time ([`results/README.md`](results/README.md)):
 
-* **TF-IDF features**
-* **Logistic Regression classifier**
-* Evaluation using clause-level predictions and classification metrics
+| Run | What changed | Validation macro AP |
+|---|---|---|
+| v1 | Nothing (plain fine-tuning) | 0.478 |
+| **v2** | **Bias initialization** | **0.584** |
+| v3 | Class weights, √(negatives ÷ positives) | 0.547 |
+| v4 | Oversample chunks from the 10 rarest categories 3× | 0.540 |
+| v1, 6 epochs | Twice the training | 0.540 |
 
-Future modeling work may explore transformer-based NLP models or other approaches for improved contract clause classification.
+* **Model choice:** the final model is an ensemble that averages the probabilities of v2 and the 6-epoch v1. Each category gets its own cutoff, picked to maximize F1 on the tune contracts.
+* **What didn't help** ([`results/improvement_experiments/README.md`](results/improvement_experiments/README.md)): a lower learning rate (3e-5) hurt, a threshold floor for rare categories didn't pass cross-validation on tune, and adding class weights on top of bias init tied v2 overall.
 
-**You might consider describing the following (as applicable):**
+![Per-category F1, TF-IDF baseline vs the ModernBERT ensemble](results/error_analysis/baseline_vs_transformer_f1.png)
 
-* Feature selection and Hyperparameter tuning strategies
-* Training setup (e.g., % of data for training/validation, evaluation metric, baseline performance)
+**Risk layer.** On top of the classifier:
+
+* **Risk-factor table** ([`docs/risk_factors.md`](docs/risk_factors.md)): 13 clause types get a weight from 2 to 5 and the wording that makes them riskier or safer, drawn from public legal guides.
+* **Rules engine** ([`notebooks/risk_rules.py`](notebooks/risk_rules.py)): starts each found clause at its weight, moves it up or down by at most 2 based on its wording, and lists every reason. Scores 1–2 are Low, 3 is Medium, 4–5 is High ([`docs/risk_bucket_thresholds.md`](docs/risk_bucket_thresholds.md)).
+* **Contract triage** ([`docs/contract_scoring.md`](docs/contract_scoring.md)): sums clause scores into risk points and assigns Review first (8+ points), Low (at most 1 point, no High clause, no missing protection) or Normal.
+* **Validation:** the team hand-scored 76 validation clauses to check the rules against ([`results/rule_validation/README.md`](results/rule_validation/README.md)).
 
 ---
 
@@ -173,19 +208,21 @@ Rules vs the 76 hand-scored validation clauses from 49 contracts ([`results/rule
 
 ## 📝 **License**
 
-Specify how your project can be used by others. Choose an appropriate license and link it here (e.g., MIT, Apache 2.0). Make sure your Challenge Advisor approves of the selected license type.
+The project's own license hasn't been chosen yet; it needs our Challenge Advisor's approval.
 
-**Example:**
-This project is licensed under the MIT License.
-
----
-
-## 📄 **References** (Optional but encouraged)
-
-Cite relevant papers, articles, or resources that supported your project.
+The CUAD data in `data/cuad/` is © The Atticus Project and licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Work built on it should credit The Atticus Project and cite the CUAD paper.
 
 ---
 
-## 🙏 **Acknowledgements** (Optional but encouraged)
+## 📄 **References**
 
-Thank your Challenge Advisor, host company representatives, TA, and others who supported your project.
+* Hendrycks, D., Burns, C., Chen, A., & Ball, S. (2021). *CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review.* NeurIPS Datasets and Benchmarks Track. [Dataset page](https://www.atticusprojectai.org/cuad/) · [GitHub](https://github.com/TheAtticusProject/cuad)
+* Warner, B., et al. (2024). *Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder for Fast, Memory Efficient, and Long Context Finetuning and Inference* (ModernBERT). [Model card](https://huggingface.co/answerdotai/ModernBERT-base)
+* [Hugging Face Transformers](https://github.com/huggingface/transformers), [PyTorch](https://pytorch.org/), [scikit-learn](https://scikit-learn.org/) and [chunking_evaluation](https://github.com/brandonstarxel/chunking_evaluation).
+* The public legal guides behind each risk weight and signal are listed per category in [`docs/risk_factors.md`](docs/risk_factors.md).
+
+---
+
+## 🙏 **Acknowledgements**
+
+Thank you to **Hetal Jetani** (Accenture), our Challenge Advisor, and **Parth Dali**, our AI Studio Coach at Break Through Tech, for their guidance throughout the project. Thanks also to the **Break Through Tech AI Program** and to **The Atticus Project** for making CUAD freely available.
